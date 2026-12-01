@@ -23,6 +23,8 @@ const rico = (x) =>
     ? esc(x)
     : `${esc(x.t)}${x.f?.length ? ` <span class="fuentes">(${x.f.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("; ")})</span>` : ""}`;
 
+const ytImg = (id, t = "maxresdefault") => `https://i.ytimg.com/vi/${id}/${t}.jpg`;
+
 const nombreCategoria = (slug) => categorias.find((c) => c.slug === slug)?.nombre ?? slug;
 
 const SITIO = "https://rodasworks.github.io/";
@@ -114,7 +116,7 @@ const banda = (c, i) => {
             <span class="tarjeta-img" aria-hidden="true">${
               p.categoria === "editorial"
                 ? `<span class="libro-cuerpo"><span class="libro-pagina"><span>Ver más</span></span><span class="libro-tapa"><span class="libro-tapa-frente"><span>Imagen pendiente</span></span><span class="libro-tapa-dorso"></span></span></span>`
-                : `${p.portada ? `<span class="tarjeta-img-fondo con-foto"><img src="assets/proyectos/${p.slug}/${p.portada.src}" alt="" width="${p.portada.ancho}" height="${p.portada.alto}" loading="lazy" decoding="async"></span>` : `<span class="tarjeta-img-fondo"><span>Imagen pendiente</span></span>`}${p.categoria === "audiovisual" ? '<span class="play"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : ""}`
+                : `${p.portada ? `<span class="tarjeta-img-fondo con-foto"><img src="assets/proyectos/${p.slug}/${p.portada.src}" alt="" width="${p.portada.ancho}" height="${p.portada.alto}" loading="lazy" decoding="async"></span>` : p.youtube ? `<span class="tarjeta-img-fondo con-yt"><span>Imagen pendiente</span><img class="yt-mini" src="${ytImg(p.youtube)}" data-respaldo="${ytImg(p.youtube, "hqdefault")}" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>` : `<span class="tarjeta-img-fondo"><span>Imagen pendiente</span></span>`}${p.categoria === "audiovisual" ? '<span class="play"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : ""}`
             }</span>
             <span class="tarjeta-nombre" style="view-transition-name:t-${p.slug}">${esc(p.nombre)}</span>
             <span class="tarjeta-resumen">${plano(p.resumen) ? esc(p.resumen) : `Cliente: ${esc(plano(p.cliente) || "por completar")}`}</span>
@@ -244,6 +246,15 @@ const pagina = (p, i) => {
   const portada = p.portada
     ? `<figure class="caso-portada"><img src="${carpeta}${p.portada.src}" alt="${esc(p.portada.alt ?? "")}" width="${p.portada.ancho}" height="${p.portada.alto}" fetchpriority="high" decoding="async"></figure>`
     : "";
+  const reproductor = p.youtube
+    ? `<figure class="caso-portada caso-video">
+    <a class="yt" href="https://youtu.be/${p.youtube}" target="_blank" rel="noopener" data-yt="${p.youtube}" aria-label="Reproducir el video: ${esc(p.nombre)}">
+      <img class="yt-mini" src="${ytImg(p.youtube)}" data-respaldo="${ytImg(p.youtube, "hqdefault")}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
+      <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+    </a>
+    <figcaption><a href="https://youtu.be/${p.youtube}" target="_blank" rel="noopener">Ver en YouTube</a></figcaption>
+  </figure>`
+    : "";
   const enlaces = p.enlaces?.length
     ? `<p class="caso-enlaces">${p.enlaces
         .map((e, k) => `<a class="boton${k ? " boton-secundario" : ""}" href="${raiz}${e.href}">${esc(e.texto)}</a>`)
@@ -306,7 +317,7 @@ ${cabeceraSitio(raiz)}
     <p class="caso-resumen">${txt(p.resumen)}</p>
     ${enlaces}
   </header>
-  ${portada}
+  ${reproductor || portada}
 
   <dl class="ficha">
     ${ficha}

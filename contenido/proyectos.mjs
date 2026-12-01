@@ -44,6 +44,7 @@ export const proyectos = [
   },
   {
     slug: "top-teleton-2026",
+    youtube: "tuQiORy8bAY",
     categoria: "audiovisual",
     nombre: "Comercial TOP Teletón 2026",
     resumen: "pendiente: de qué se trata en una línea.",
@@ -64,6 +65,7 @@ export const proyectos = [
   },
   {
     slug: "one-piece",
+    youtube: "sz52jiEAnGM",
     categoria: "audiovisual",
     nombre: "Comercial One Piece",
     resumen: "pendiente: de qué se trata el comercial en una línea.",
@@ -83,6 +85,7 @@ export const proyectos = [
   },
   {
     slug: "motores",
+    youtube: "-ZeiNFIfqWU",
     categoria: "audiovisual",
     nombre: "Motores",
     resumen: "pendiente: de qué se trata la campaña en una línea.",
@@ -102,6 +105,7 @@ export const proyectos = [
   },
   {
     slug: "top-abrigate-primeras-capas",
+    youtube: "3uDtRv2zvlw",
     categoria: "audiovisual",
     nombre: "TOP Abrígate Primeras capas",
     resumen: "pendiente: de qué se trata en una línea.",
@@ -122,6 +126,7 @@ export const proyectos = [
   },
   {
     slug: "top-abrigate-pijamas",
+    youtube: "Oro5lB1yR24",
     categoria: "audiovisual",
     nombre: "TOP Abrígate Pijamas",
     resumen: "pendiente: de qué se trata en una línea.",
@@ -142,6 +147,7 @@ export const proyectos = [
   },
   {
     slug: "top-care",
+    youtube: "jJCNJOd74_g",
     categoria: "audiovisual",
     nombre: "TOP Care",
     resumen: "pendiente: de qué se trata en una línea.",

@@ -128,3 +128,36 @@
     actualizar();
   });
 })();
+
+
+/* Videos de YouTube: se muestra la miniatura y el reproductor se carga recién al hacer clic */
+(() => {
+  // Si no existe la miniatura grande, YouTube entrega una de 120 px: se cambia por la de respaldo
+  document.querySelectorAll("img.yt-mini").forEach((img) => {
+    const revisar = () => {
+      if (img.naturalWidth && img.naturalWidth <= 120 && img.dataset.respaldo && img.src !== img.dataset.respaldo) {
+        img.src = img.dataset.respaldo;
+      }
+    };
+    img.addEventListener("load", revisar);
+    img.addEventListener("error", () => {
+      if (img.dataset.respaldo && img.src !== img.dataset.respaldo) img.src = img.dataset.respaldo;
+      else img.remove();
+    });
+    if (img.complete) revisar();
+  });
+  document.querySelectorAll("a.yt[data-yt]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0`;
+      f.title = a.getAttribute("aria-label") || "Video";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.allowFullscreen = true;
+      f.className = "yt-marco";
+      a.replaceWith(f);
+      f.focus();
+    });
+  });
+})();

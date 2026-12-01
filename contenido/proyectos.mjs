@@ -475,6 +475,66 @@ export const proyectos = [
     ],
   },
   {
+    slug: "despacho-1914",
+    categoria: "apoyo-escolar",
+    nombre: "Despacho 1914",
+    resumen: "Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.",
+    anio: "2026",
+    cliente: "Proyecto personal, para mi hijo que cursa 1° medio",
+    rol: "Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo",
+    comoSeHizo: "Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.",
+    fondo: "#3A2A1C",
+    tinta: "#E9C46A",
+    portada: { src: "portada.webp", alt: "Portada de Despacho 1914: un despacho en pixel art con un consejero en la puerta y los objetos del escritorio.", ancho: 1600, alto: 900 },
+    enlaces: [
+      { texto: "Jugar Despacho 1914", href: "juegos/despacho-1914/" },
+      { texto: "Probar el quiz Cadena de 1914", href: "juegos/cadena-1914/" },
+    ],
+    secciones: [
+      {
+        titulo: "El problema",
+        parrafos: [
+          "La guía de Historia tenía todo: imperialismo, Paz Armada, Sarajevo, trincheras, Versalles. El problema era cómo se estudiaba: fechas, nombres y listas para repetir en la prueba.",
+          "Yo quería otra cosa: que entendiera por qué cada país hizo lo que hizo y cómo una decisión empujó a la siguiente. Eso no se memoriza. Se entiende o no se entiende.",
+        ],
+      },
+      {
+        titulo: "Qué hice",
+        parrafos: [
+          "Dos piezas que se juegan en el navegador. Primero, «Cadena de 1914», un quiz de 30 preguntas de causa y efecto: si se equivoca, le explica dónde se le cayó el razonamiento, pero no le da la respuesta, y si acierta, tiene que explicar el porqué antes de seguir.",
+          "Esa regla me mostró que acertar no siempre es entender, y de ahí salió el juego. En «Despacho 1914» es el encargado de relaciones exteriores de ocho países, de Austria-Hungría a la Francia de Versalles. Le llega un telegrama, revisa su libreta, sus tratados y un mapa de 1914, y decide. Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!». Si acierta, el jefe del país le pregunta por qué.",
+        ],
+      },
+      {
+        titulo: "Decisiones de diseño",
+        lista: [
+          "La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque lo evalúan con la guía del colegio.",
+          "«Coherente» en vez de «correcto»: entender una decisión no es aplaudirla.",
+          "Tres opciones por pregunta, y cada dato del escritorio se usa en la decisión o en el argumento. Si no se usa, se saca.",
+          "Cada despacho toma los colores de la bandera de su país, para saber dónde estás con solo mirar.",
+        ],
+      },
+      {
+        titulo: "Cómo llegó a verse así",
+        parrafos: [
+          "La primera versión funcionaba, pero parecía un formulario. La rehice en primera persona tomando como referencia el escritorio de Papers, Please: cada documento con su propio diseño, un consejero de 48 × 48 píxeles con dos caras y un mapa de Europa con las fronteras reales de 1914.",
+        ],
+      },
+    ],
+    imagenes: [
+      { src: "telegrama.webp", ancho: 1920, alto: 1050, formato: "ancha", pie: "Llega el telegrama de Sarajevo y el consejero entra por la puerta." },
+      { src: "pero-senor.webp", ancho: 1280, alto: 700, formato: "media", pie: "Una decisión que no calza: el consejero explica la consecuencia y marca qué documento revisar." },
+      { src: "consejero.webp", ancho: 1200, alto: 660, formato: "media", pie: "El consejero, en 48 × 48 píxeles, con sus dos caras." },
+      { src: "escritorios.webp", ancho: 2000, alto: 1071, formato: "ancha", pie: "Una habitación por país: mismas formas, colores de cada bandera." },
+      { src: "documentos.webp", ancho: 2000, alto: 1166, formato: "ancha", pie: "Cada documento tiene su propio diseño: telegrama, libreta, tratados y mapa." },
+      { src: "domino.webp", ancho: 1280, alto: 1088, formato: "media", pie: "Al final, las ocho fichas del dominó caen en orden." },
+      { src: "celular.webp", ancho: 1290, alto: 904, formato: "media", pie: "También se juega en el celular." },
+      { src: "quiz-inicio.webp", ancho: 1100, alto: 854, formato: "media", pie: "«Cadena de 1914»: 30 preguntas de causa y efecto." },
+      { src: "quiz-error.webp", ancho: 1100, alto: 1151, formato: "media", pie: "Si se equivoca, sabe dónde falló su razonamiento, pero no ve la respuesta." },
+    ],
+    numeros: [],
+  },
+  {
     slug: "juego-de-las-puertas",
     categoria: "apoyo-escolar",
     nombre: "El juego de las puertas",

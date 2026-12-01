@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Despacho 1914</title>
+<meta name="description" content="Juego de decisiones en pixel art sobre la Primera Guerra Mundial: ocho expedientes, de Sarajevo a Versalles.">
+<meta name="author" content="Patricio Rodas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Special+Elite&family=Caveat:wght@500;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Layout: despacho en primera persona (a lo Papers Please). Arriba la pared, con la puerta por donde entra el consejero y su globo de diálogo; abajo la superficie del escritorio con los objetos; los documentos se abren al centro, encima de todo. Una sola apariencia, oscura, elegida a propósito. */
+:root{
+  color-scheme: dark;
+  --room:#140f0c; --wall:#3a2d24; --wall-lo:#2c221b; --wain:#4a3527; --line:#1d140e;
+  --desk:#6a4428; --desk-hi:#7d5232; --desk-lo:#4a2d19; --desk-top:#8c5c38;
+  --wain-lo:#3f2d21; --wain-top:#5c4231; --door:#6b4429; --door-lo:#5f3c24; --frame:#5a3b25;
+  --paper:#efe4c4; --paper-ink:#2b2219; --stamp:#b8352a; --stamp-blue:#2f4f8a;
+  --ink:#f1e7cf; --muted:#bba98b; --brass:#d8a442; --brass-ink:#22180c;
+  --ok:#5f9447; --bad:#c94a35; --hl:#ffd25e;
+  --display:"Pixelify Sans", "Courier New", monospace;
+  --type:"Special Elite", "Courier New", monospace;
+  --hand:"Caveat", "Comic Sans MS", cursive;
+  --serif:"Libre Baskerville", Georgia, "Times New Roman", serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html,body{background:var(--room);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));padding-block:12px 32px}
+#app{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:0}
+button{font:inherit;color:inherit}
+.px{image-rendering:pixelated;shape-rendering:crispEdges;display:block}
+h1,h2,.disp{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.02em}
+p{margin:0}
+mark{background:linear-gradient(transparent 45%, rgba(255,214,90,.75) 45% 90%, transparent 90%);color:inherit;padding:0 2px}
+
+/* ===== Pared ===== */
+.wall{position:relative;background:
+  repeating-linear-gradient(90deg, var(--wall) 0 22px, var(--wall-lo) 22px 24px);
+  box-shadow:0 0 0 4px var(--line);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0;min-height:300px}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,var(--wain) 0 60px,var(--wain-lo) 60px 64px);box-shadow:inset 0 4px 0 var(--wain-top);pointer-events:none}
+.wleft{position:relative;z-index:1;padding:14px 16px 48px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.wtop{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.plaque{background:linear-gradient(#e2b453,#b9862e);color:#2a1b08;box-shadow:0 0 0 3px var(--line),3px 3px 0 3px rgba(0,0,0,.35);padding:8px 12px;min-width:0;max-width:340px}
+.plaque .k{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.plaque .t{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.1}
+.plaque .r{font-size:13px;line-height:1.35;margin-top:2px}
+.banner{display:flex;flex-direction:column;align-items:center}
+.banner .rod{width:96px;height:6px;background:#7a5a2a;box-shadow:0 0 0 2px var(--line)}
+.banner .cloth{width:84px;height:58px;box-shadow:0 0 0 3px var(--line);overflow:hidden}
+.banner .cloth svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:no-preference){ .banner .cloth{animation:sway 4s ease-in-out infinite;transform-origin:top center} @keyframes sway{50%{transform:skewX(2deg)}} }
+.portrait{background:#b98d3c;padding:6px;box-shadow:0 0 0 3px var(--line),inset 0 0 0 2px #e7c06a;display:flex;flex-direction:column;align-items:center;gap:2px}
+.portrait .pic{width:64px;height:64px;background:#d9cfb4}
+.portrait .pic svg{width:64px;height:64px}
+.portrait .cap{font-family:var(--display);font-size:10px;letter-spacing:.06em;color:#2a1b08;max-width:76px;text-align:center;line-height:1.1}
+.audio{margin-left:auto;display:flex;gap:6px}
+.tog{background:rgba(0,0,0,.35);border:0;cursor:pointer;color:var(--muted);font-family:var(--display);font-size:12px;letter-spacing:.06em;padding:6px 8px;box-shadow:0 0 0 2px var(--line)}
+.tog[aria-pressed="true"]{color:var(--hl)}
+
+/* Globo del consejero (arriba, junto a la puerta) */
+.bubble{position:relative;background:var(--paper);color:var(--paper-ink);box-shadow:0 0 0 3px var(--line),4px 4px 0 0 rgba(0,0,0,.4);padding:12px 16px;max-width:620px;margin-left:auto;display:flex;flex-direction:column;gap:10px}
+.bubble::after{content:"";position:absolute;right:-15px;top:22px;border:9px solid transparent;border-left-color:var(--paper)}
+.bubble .who{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8c6a2a}
+.bubble .say{font-size:17px;line-height:1.45}
+.bubble.alarm{box-shadow:0 0 0 3px var(--bad),4px 4px 0 0 rgba(0,0,0,.4)}
+.bubble.alarm .who{color:var(--bad)}
+.bubble .acts{display:flex;flex-wrap:wrap;gap:8px}
+.idle{font-family:var(--type);color:#efe4cc;text-shadow:1px 1px 0 rgba(0,0,0,.6);font-size:15px;margin-left:auto;max-width:520px;text-align:right}
+@media (prefers-reduced-motion:no-preference){ .bubble.pop{animation:pop .25s steps(3) both} @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}} }
+
+/* Puerta y consejero */
+.door{position:relative;z-index:1;align-self:end;margin:0 16px 0 0;height:260px;background:#2a1c13;box-shadow:0 0 0 4px var(--line);overflow:hidden}
+.door .frame{position:absolute;inset:0;border:8px solid var(--frame);border-bottom:0}
+.door .leaf{position:absolute;inset:8px 8px 0 8px;background:repeating-linear-gradient(90deg,var(--door) 0 24px,var(--door-lo) 24px 26px);transform-origin:left center;transition:transform .3s steps(4)}
+.door .leaf::after{content:"";position:absolute;right:10px;top:52%;width:8px;height:8px;background:var(--brass);box-shadow:0 0 0 2px var(--line)}
+.door.open .leaf{transform:perspective(500px) rotateY(-82deg)}
+.door .inside{position:absolute;inset:8px 8px 0 8px;background:#120c08}
+.cons{position:absolute;left:50%;bottom:0;width:144px;height:144px;transform:translateX(-50%)}
+.cons svg{width:144px;height:144px}
+@media (prefers-reduced-motion:no-preference){
+  .cons.enter{animation:walkin .5s steps(5) both} @keyframes walkin{from{transform:translateX(30%);opacity:0}to{transform:translateX(-50%);opacity:1}}
+  .cons.leave{animation:walkout .3s steps(3) both} @keyframes walkout{to{transform:translateX(30%);opacity:0}}
+}
+
+/* ===== Escritorio ===== */
+.desk{position:relative;background:linear-gradient(var(--desk-hi),var(--desk) 30%,var(--desk-lo));
+  box-shadow:0 0 0 4px var(--line),inset 0 6px 0 var(--desk-top);padding:22px 16px 28px;min-height:230px}
+.desk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(0,0,0,.08) 13px 14px);pointer-events:none}
+.objs{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:16px 22px}
+.obj{background:none;border:0;cursor:pointer;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.obj .spr{width:96px;height:96px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.35))}
+.obj .spr svg{width:96px;height:96px}
+.obj .lab{font-family:var(--display);font-size:13px;letter-spacing:.04em;color:#f6e6c6;background:rgba(0,0,0,.55);padding:2px 8px}
+.obj:hover .spr{transform:translateY(-3px)}
+.obj[disabled]{cursor:default;opacity:.6}
+.obj.hl .lab{color:var(--brass-ink);background:var(--hl)}
+.obj.hl .spr{filter:drop-shadow(0 0 0 var(--hl)) drop-shadow(4px 5px 0 rgba(0,0,0,.35))}
+.obj .dot{position:absolute;top:2px;right:6px;font-family:var(--display);font-weight:700;color:var(--hl);font-size:20px}
+@media (prefers-reduced-motion:no-preference){ .obj.hl .spr{animation:hop 1s steps(2) infinite} @keyframes hop{50%{transform:translateY(-6px)}} .obj.drop{animation:drop .45s steps(4) both} @keyframes drop{from{transform:translateY(-40px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}} }
+.machine .slip{position:absolute;left:50%;top:70px;width:46px;transform:translateX(-50%);background:#f6edcf;box-shadow:0 0 0 2px var(--line);height:0;overflow:hidden;
+  background-image:repeating-linear-gradient(transparent 0 5px,#8f7d5c 5px 6px,transparent 6px 8px)}
+.machine.printing .slip{animation:print 1.8s steps(9) forwards}
+@keyframes print{to{height:44px}}
+.deskhint{position:relative;text-align:center;font-family:var(--type);font-size:15px;color:#fbecd0;text-shadow:1px 1px 0 rgba(0,0,0,.6);margin-top:14px}
+
+/* ===== Documentos abiertos ===== */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,7,5,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+  padding:calc(24px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px))}
+.sheet{position:relative;width:min(680px,100%);box-shadow:0 0 0 3px var(--line),8px 10px 0 0 rgba(0,0,0,.5);color:var(--paper-ink)}
+@media (prefers-reduced-motion:no-preference){ .sheet{animation:slide .25s steps(4) both} @keyframes slide{from{transform:translateY(30px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}} }
+.x{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border:0;cursor:pointer;background:var(--paper-ink);color:var(--paper);font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 0 0 2px var(--line)}
+.x:hover{background:var(--bad)}
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;background:var(--brass);color:var(--brass-ink);box-shadow:0 0 0 3px var(--line),3px 3px 0 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 3px var(--line),1px 1px 0 0 var(--line)}
+.btn.ghost{background:#d8c99f;color:var(--paper-ink)}
+.btn:focus-visible,.obj:focus-visible,.opt:focus-visible,.x:focus-visible,.tog:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+
+/* Intro del expediente */
+.intro-ov{position:fixed;inset:0;z-index:25;background:rgba(10,7,5,.75);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+  padding:calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.intro{margin:auto;width:min(620px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;color:var(--ink)}
+.intro .k{font-family:var(--display);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.intro h1{font-size:clamp(38px,8vw,68px);line-height:1;color:var(--brass);text-shadow:4px 4px 0 var(--line);text-wrap:balance}
+.intro .frm{background:#b98d3c;padding:8px;box-shadow:0 0 0 4px var(--line),inset 0 0 0 3px #e7c06a}
+.intro .frm svg{width:112px;height:112px;background:#d9cfb4;display:block}
+.intro .cargo{font-family:var(--display);font-weight:700;font-size:clamp(18px,3.4vw,24px);line-height:1.2}
+.intro .place{font-family:var(--type);font-size:18px;color:#efe4cc}
+.intro .boss{font-size:15px;color:var(--muted)}
+.intro .fl{width:84px;height:56px;box-shadow:0 0 0 3px var(--line)}
+.intro .fl svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:no-preference){ .intro{animation:introin .5s steps(5) both} @keyframes introin{from{transform:translateY(20px);opacity:0}} }
+
+/* Telegrama */
+.doc-tel{background:#f2dfa6;padding:0 0 52px}
+.doc-tel .head{background:var(--stamp);color:#fff3d6;padding:12px 56px 10px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.doc-tel .head b{font-family:var(--display);font-size:24px;letter-spacing:.14em}
+.doc-tel .head span{font-family:var(--type);font-size:13px}
+.doc-tel .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:14px 18px;box-shadow:0 0 0 2px #c79b55}
+.doc-tel .f{padding:6px 10px;border-right:2px solid #c79b55;min-width:0}
+.doc-tel .f:last-child{border-right:0}
+.doc-tel .f small{display:block;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--stamp);text-transform:uppercase}
+.doc-tel .f div{font-family:var(--type);font-size:15px;overflow-wrap:anywhere}
+.doc-tel .body{margin:6px 18px 0;display:grid;gap:8px}
+.doc-tel .strip{background:#fffaf0;box-shadow:0 1px 0 #c9b98f,0 0 0 1px #e2d6b5;padding:6px 10px;font-family:var(--type);font-size:18px;line-height:1.45;text-transform:uppercase;letter-spacing:.02em}
+.doc-tel .strip:nth-child(odd){transform:rotate(-.4deg)}
+.doc-tel .strip:nth-child(even){transform:rotate(.35deg);margin-left:6px}
+.doc-tel .rec{position:absolute;right:22px;bottom:10px;font-family:var(--display);font-weight:700;color:var(--stamp-blue);border:3px solid var(--stamp-blue);padding:2px 8px;transform:rotate(-9deg);opacity:.75;font-size:15px;letter-spacing:.1em}
+
+/* Libreta */
+.doc-lib{background:#fbf8ec;padding:20px 22px 26px 64px;background-image:
+  linear-gradient(90deg,transparent 52px,#e6a3a3 52px 54px,transparent 54px),
+  repeating-linear-gradient(transparent 0 33px,#b9c9e2 33px 34px)}
+.doc-lib::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:22px;background:radial-gradient(circle at 11px 11px,#2a2420 5px,#9c9c9c 6px 8px,transparent 9px) 0 0/22px 34px repeat-y}
+.doc-lib .tt{font-family:var(--hand);font-weight:700;font-size:30px;color:#1f2f63;line-height:34px}
+.doc-lib .tt small{display:block;font-size:20px;font-weight:500;color:#5a6a8c;line-height:34px}
+.doc-lib ul{margin:0;padding:0;list-style:none}
+.doc-lib li{font-family:var(--hand);font-size:24px;line-height:34px;color:#23356b;padding-left:24px;position:relative}
+.doc-lib li::before{content:"•";position:absolute;left:4px;color:#b8352a}
+.doc-lib .sign{font-family:var(--hand);font-size:20px;color:#7a6a8c;text-align:right;line-height:34px}
+
+/* Tratados */
+.doc-tra{background:#efe6cf;padding:26px 28px 30px;border:7px double #7a5a2a;outline:3px solid var(--line)}
+.doc-tra .crest{text-align:center;font-family:var(--serif);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#7a5a2a}
+.doc-tra h2{font-family:var(--serif);font-weight:700;font-size:24px;text-align:center;color:#3a2a12;margin:4px 0 2px;letter-spacing:.04em}
+.doc-tra .rule{height:2px;background:#7a5a2a;margin:8px auto 16px;width:60%;box-shadow:0 4px 0 #efe6cf,0 6px 0 #7a5a2a}
+.doc-tra .art{display:grid;grid-template-columns:70px 1fr;gap:4px 12px;margin-bottom:14px}
+.doc-tra .art .n{font-family:var(--serif);font-size:13px;letter-spacing:.12em;color:#8a2a1e;text-transform:uppercase;padding-top:3px}
+.doc-tra .art b{font-family:var(--serif);font-size:17px;color:#2b1f0e;display:block}
+.doc-tra .art p{font-family:var(--serif);font-size:16px;line-height:1.55;color:#3a2e1c}
+.doc-tra .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:16px}
+.doc-tra .firma{font-family:var(--hand);font-size:26px;color:#2a2a5a;border-top:1px solid #7a5a2a;padding-top:2px;min-width:160px}
+.doc-tra .firma small{display:block;font-family:var(--serif);font-size:11px;color:#7a5a2a;letter-spacing:.1em;text-transform:uppercase}
+.seal{width:76px;height:76px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d0503f,#9c241a 60%,#7a1a12);box-shadow:0 0 0 4px #9c241a,3px 4px 0 4px rgba(0,0,0,.25);display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:#f2c9b9;font-size:24px}
+
+/* Mapa */
+.doc-map{background:#d9c79c;padding:16px;border:10px solid #5a3b25;outline:3px solid var(--line)}
+.doc-map .tt{font-family:var(--serif);font-weight:700;font-size:20px;color:#3a2a12;padding-right:44px}
+.doc-map .tt small{display:block;font-family:var(--type);font-weight:400;font-size:13px;color:#6a5a3c}
+.mapbox{position:relative;margin-top:10px;box-shadow:0 0 0 3px #3a2a12;background:#8fb0b8}
+.mapbox canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.mapbox > svg{position:absolute;inset:0;width:100%;height:100%}
+.mapctl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;align-items:center;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#3a2a12}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.doc-map .cap{font-family:var(--type);font-size:16px;margin-top:8px;color:#2b2219}
+
+/* Memorándum de decisión */
+.doc-memo{background:#fbf7ea;padding:22px 24px 26px}
+.doc-memo .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;padding-right:40px}
+.doc-memo .mh b{font-family:var(--type);font-size:26px;letter-spacing:.06em}
+.doc-memo .urg{font-family:var(--display);font-weight:700;color:var(--stamp);border:3px solid var(--stamp);padding:2px 8px;letter-spacing:.12em;transform:rotate(-4deg)}
+.doc-memo .meta{font-family:var(--type);font-size:14px;color:#5c4b35;margin:10px 0 14px;border-bottom:2px solid #2b2219;padding-bottom:10px;display:grid;gap:2px}
+.q{font-family:var(--body);font-weight:700;font-size:19px;line-height:1.4;margin-bottom:12px}
+.opts{display:grid;gap:10px}
+.opt{appearance:none;text-align:left;cursor:pointer;background:#fff;color:var(--paper-ink);border:0;padding:12px 14px;box-shadow:0 0 0 2px #b9a67c;display:grid;grid-template-columns:30px 1fr;gap:10px;font-family:var(--body);font-size:16px;line-height:1.45}
+.opt .box{width:22px;height:22px;box-shadow:inset 0 0 0 2px #2b2219;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--ok)}
+.opt:hover:not([disabled]){box-shadow:0 0 0 3px var(--brass)}
+.opt[disabled]{cursor:default}
+.opt.x2{opacity:.5;text-decoration:line-through;text-decoration-color:var(--bad)}
+.opt.x2 .box{color:var(--bad)}
+.opt.ok{box-shadow:0 0 0 3px var(--ok);background:#eef3df}
+.bigstamp{position:absolute;left:50%;top:44%;font-family:var(--display);font-weight:700;font-size:44px;letter-spacing:.12em;color:var(--stamp);border:6px solid var(--stamp);padding:6px 18px;transform:translate(-50%,-50%) rotate(-12deg);opacity:.9;pointer-events:none;background:rgba(251,247,234,.35)}
+.bigstamp.ok{color:var(--ok);border-color:var(--ok)}
+@media (prefers-reduced-motion:no-preference){ .bigstamp{animation:stampin .3s steps(3) both} @keyframes stampin{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0}} }
+
+/* Ficha del jefe */
+.doc-jefe{background:#e9dfc6;padding:18px 20px 22px}
+.doc-jefe .top{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding-right:40px}
+.doc-jefe .ph{background:#cfc3a5;box-shadow:0 0 0 3px #3a2a12;padding:6px}
+.doc-jefe .ph svg{width:108px;height:108px;background:#ddd2b6}
+.doc-jefe .ph small{display:block;text-align:center;font-family:var(--display);font-size:10px;letter-spacing:.1em;color:#3a2a12;margin-top:4px}
+.doc-jefe .fld{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-content:start}
+.doc-jefe .fld span{font-family:var(--display);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:#3a2a12;color:#e9dfc6;padding:2px 6px;align-self:center}
+.doc-jefe .fld div{font-family:var(--type);font-size:16px;border-bottom:1px dashed #8a7a5a;min-width:0;overflow-wrap:anywhere}
+.doc-jefe .speech{margin:16px 0 12px;background:#fff8e6;box-shadow:0 0 0 2px #3a2a12;padding:12px 14px;font-family:var(--body);font-weight:700;font-size:19px;line-height:1.4;position:relative}
+.doc-jefe .speech::before{content:"";position:absolute;left:44px;top:-14px;border:7px solid transparent;border-bottom-color:#3a2a12}
+.note{margin-top:12px;background:#fbe3dc;box-shadow:0 0 0 2px var(--bad);padding:10px 12px;display:grid;gap:8px}
+.note p{font-family:var(--hand);font-size:22px;line-height:1.3;color:#8a1f12}
+.note.good{background:#e6efd7;box-shadow:0 0 0 2px var(--ok)}
+.note.good p{color:#2f5a20}
+
+/* Archivo */
+.doc-arch{background:#e4c98f;padding:0 22px 24px;border-top:30px solid #c9a865}
+.doc-arch .tab{position:absolute;top:-30px;left:18px;background:#e4c98f;padding:6px 14px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.14em;color:#4a3410}
+.doc-arch h2{font-family:var(--type);font-size:24px;padding:16px 40px 6px 0;color:#2b1f0e}
+.doc-arch .dec{background:#fbf3df;box-shadow:0 0 0 2px #a78a4f;padding:10px 12px;margin:8px 0;display:grid;gap:6px;font-size:15px}
+.doc-arch .dec b{font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a2a;display:block}
+.tl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.tl li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.tl .d{font-family:var(--display);font-weight:700;font-size:13px;background:#4a3410;color:#f6e3b4;padding:3px 8px;white-space:nowrap}
+.tl span:last-child{font-size:16px;line-height:1.45}
+.nextline{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:2px dashed #a78a4f;flex-wrap:wrap}
+.nextline .tiles{display:flex;gap:4px}
+.nextline .tile{width:16px;height:30px;background:#fbf3df;box-shadow:0 0 0 2px #2b1f0e}
+.nextline .tile.down{transform:rotate(60deg) translate(6px,4px);background:#b8352a}
+.nextline p{font-family:var(--type);font-size:16px;color:#6a1f12;flex:1;min-width:180px}
+
+/* Portada y final */
+.cover{background:var(--wall);box-shadow:0 0 0 4px var(--line);padding:26px 22px;display:flex;flex-direction:column;gap:16px}
+.cover h1{font-size:clamp(44px,10vw,84px);line-height:.92;color:var(--brass);text-shadow:4px 4px 0 var(--line)}
+.cover .sub{font-family:var(--type);font-size:19px}
+.cover ol{margin:0;padding-left:22px;display:grid;gap:8px;max-width:66ch}
+.flags{display:flex;flex-wrap:wrap;gap:8px}
+.flags svg{width:45px;height:30px;box-shadow:0 0 0 2px var(--line)}
+.dominos{overflow-x:auto;padding:30px 4px 10px}
+.drow{display:flex;gap:26px;align-items:flex-end;min-width:max-content;padding:0 20px 0 6px;height:140px}
+.dom{width:52px;height:110px;background:var(--paper);box-shadow:0 0 0 3px var(--line),4px 0 0 3px #b8a57e;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;transform-origin:bottom right}
+.dom svg{width:40px;height:27px;box-shadow:0 0 0 2px var(--line)}
+.dom .n{font-family:var(--display);font-weight:700;font-size:22px;color:var(--paper-ink)}
+@media (prefers-reduced-motion:no-preference){ .dom{animation:fall .45s ease-in forwards} @keyframes fall{to{transform:rotate(58deg)}} }
+@media (prefers-reduced-motion:reduce){ .dom{transform:rotate(58deg)} }
+.chain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chain li{display:grid;grid-template-columns:45px 1fr auto;gap:12px;align-items:center;background:var(--paper);color:var(--paper-ink);padding:8px 12px;box-shadow:0 0 0 3px var(--line)}
+.chain li svg{width:45px;height:30px;box-shadow:0 0 0 2px var(--line)}
+.chain .t{font-family:var(--type);font-size:16px;min-width:0}
+.chain .t b{font-family:var(--body)}
+.chain .e{font-family:var(--display);font-size:13px;color:#7a6343;white-space:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:var(--paper);color:var(--paper-ink);box-shadow:0 0 0 3px var(--line);padding:10px 14px;min-width:160px}
+.stat .k{font-family:var(--display);font-size:12px;letter-spacing:.1em}
+.stat .v{font-family:var(--display);font-weight:700;font-size:34px;line-height:1}
+.close p{padding-left:12px;border-left:4px solid var(--ok);margin-top:6px}
+.close p.r{border-color:var(--bad)}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+@media (max-width:760px){
+  .wall{grid-template-columns:minmax(0,1fr) 112px;min-height:250px}
+  .door{height:190px;margin-right:10px}
+  .cons{width:104px;height:104px}.cons svg{width:104px;height:104px}
+  .plaque .t{font-size:18px}
+  .banner .cloth{width:64px;height:44px}.banner .rod{width:74px}
+  .portrait .pic,.portrait .pic svg{width:48px;height:48px}
+  .bubble .say{font-size:16px}
+  .obj .spr,.obj .spr svg{width:72px;height:72px}
+  .objs{gap:10px 12px}
+  .doc-tel .fields{grid-template-columns:1fr}
+  .doc-tel .f{border-right:0;border-bottom:2px solid #c79b55}
+  .doc-tel .f:last-child{border-bottom:0}
+  .doc-lib{padding-left:54px}
+  .doc-tra{padding:20px 16px}
+  .doc-tra .art{grid-template-columns:1fr}
+  .doc-jefe .top{grid-template-columns:90px minmax(0,1fr)}
+  .doc-jefe .ph svg{width:78px;height:78px}
+}
+</style>
+
+<main id="app"></main>
+<div id="ov"></div>
+
+<script>
+/* ===================== Pixel art ===================== */
+function Px(w,h){
+  const g = Array.from({length:h},()=>Array(w).fill(null));
+  const A = {
+    p(x,y,c){ x=Math.floor(x); y=Math.floor(y); if(x>=0&&y>=0&&x<w&&y<h) g[y][x]=c; return A; },
+    rect(x,y,ww,hh,c){ for(let j=y;j<y+hh;j++) for(let i=x;i<x+ww;i++) A.p(i,j,c); return A; },
+    ell(cx,cy,rx,ry,c){ for(let j=Math.floor(cy-ry);j<=Math.ceil(cy+ry);j++) for(let i=Math.floor(cx-rx);i<=Math.ceil(cx+rx);i++){ const dx=(i+.5-cx)/rx, dy=(j+.5-cy)/ry; if(dx*dx+dy*dy<=1) A.p(i,j,c); } return A; },
+    line(x0,y0,x1,y1,c){ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1); for(let k=0;k<=n;k++) A.p(x0+(x1-x0)*k/n+.5, y0+(y1-y0)*k/n+.5, c); return A; },
+    recolor(x,y,ww,hh,from,to){ for(let j=y;j<y+hh;j++) for(let i=x;i<x+ww;i++) if(g[j]&&g[j][i]===from) g[j][i]=to; return A; },
+    outline(c){ const cp=g.map(r=>r.slice()); for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(!cp[y][x]){ if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>cp[y+b]&&cp[y+b][x+a])) g[y][x]=c; } return A; },
+    svg(){ let r=""; for(let y=0;y<h;y++){ let x=0; while(x<w){ const c=g[y][x]; if(!c){x++;continue;} let e=x; while(e<w&&g[y][e]===c) e++; r+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`; x=e; } } return `<svg class="px" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; }
+  };
+  return A;
+}
+const OL = "#1d140e";
+const SPRITES = {};
+function makeSprites(T){
+  T = T || THEMES.ah.it;
+  const dk = c => shade(c,.72);
+  SPRITES.machine = Px(32,32)
+    .rect(3,24,26,6,"#5a3a22").rect(3,24,26,1,"#7a5232")
+    .rect(6,12,20,12,T.mBody).rect(6,12,20,2,T.mTrim).rect(7,15,18,1,dk(T.mBody))
+    .ell(16,9,7,3.5,"#efe6cf").rect(9,8,14,1,"#d8ccaa")
+    .rect(8,18,3,2,T.mTrim).rect(13,18,3,2,T.mTrim).rect(18,18,3,2,T.mTrim).rect(23,18,2,2,T.mTrim)
+    .rect(9,22,14,1,"#0d0d0f").p(24,14,"#ffd25e").p(24,13,"#fff1b8")
+    .outline(OL).svg();
+  SPRITES.tel = Px(32,32)
+    .rect(5,7,22,18,"#f2dfa6").rect(5,7,22,3,T.tel)
+    .rect(7,12,18,2,"#fffaf0").rect(7,15,15,2,"#fffaf0").rect(7,18,17,2,"#fffaf0").rect(7,21,10,2,"#fffaf0")
+    .rect(18,20,6,3,"#2f4f8a").rect(19,21,4,1,"#f2dfa6")
+    .outline(OL).svg();
+  SPRITES.lib = Px(32,32)
+    .rect(8,4,17,24,T.lib).rect(8,4,17,1,shade(T.lib,1.25)).rect(22,4,2,24,T.libBand)
+    .rect(11,9,9,6,"#efe6cf").rect(12,11,7,1,"#8f7d5c").rect(12,13,5,1,"#8f7d5c")
+    .p(7,6,"#c9c9c9").p(7,9,"#c9c9c9").p(7,12,"#c9c9c9").p(7,15,"#c9c9c9").p(7,18,"#c9c9c9").p(7,21,"#c9c9c9").p(7,24,"#c9c9c9")
+    .rect(8,27,17,1,dk(T.lib))
+    .outline(OL).svg();
+  SPRITES.tra = Px(32,32)
+    .rect(4,6,10,4,"#c9a865").rect(4,9,24,17,"#e4c98f").rect(4,9,24,1,"#f0d9a6")
+    .rect(4,16,24,2,T.ribbon)
+    .ell(21,20,4.5,4.5,T.seal).ell(21,20,2.5,2.5,dk(T.seal)).p(20,18,shade(T.seal,1.3))
+    .rect(7,12,9,1,"#a78a4f").rect(7,21,7,1,"#a78a4f")
+    .outline(OL).svg();
+  SPRITES.map = Px(32,32)
+    .rect(6,10,20,13,"#e3d6b0").rect(6,10,20,1,"#f3e9c9")
+    .rect(9,13,5,4,"#8fb0b8").rect(15,12,6,6,"#9fc49a").rect(13,18,4,3,"#e0a98a").rect(21,17,3,3,"#d9c27a").p(17,15,"#b8352a")
+    .ell(6,16.5,2.5,7,"#c9b98f").ell(26,16.5,2.5,7,"#c9b98f").ell(26,16.5,1,3,"#8f7d5c")
+    .rect(15,10,2,13,T.mapR)
+    .outline(OL).svg();
+  SPRITES.bell = Px(32,32)
+    .ell(16,21,9,8,T.bell).rect(5,21,22,10,null)
+    .rect(5,21,22,2,dk(T.bell)).rect(4,23,24,4,"#3a2a1c").rect(4,23,24,1,"#5a4230")
+    .rect(15,9,2,5,"#3a2a1c").ell(16,9,2.5,1.5,T.bell)
+    .p(11,16,T.bellHi).p(12,15,T.bellHi).p(13,14,T.bellHi).p(12,16,T.bellHi)
+    .outline(OL).svg();
+}
+function applyTheme(E){
+  const th = THEMES[E.id]; makeSprites(th.it);
+  const app = document.getElementById("app");
+  Object.entries(th.room).forEach(([k,v])=>app.style.setProperty("--"+k,v));
+}
+function clearTheme(){ const app=document.getElementById("app"); Object.keys(THEMES.ah.room).forEach(k=>app.style.removeProperty("--"+k)); }
+
+/* Consejero original, 48x48, con dos expresiones */
+function consejero(mood){
+  const S="#e2b38d", SH="#c4916b", H="#3b2618", HL="#5a3b26", E="#ffffff", P="#1a1410", SU="#2e3a55", SU2="#3d4b6c", W="#f4efe2", T="#7a1f2a", M="#8a4b3b";
+  const c = Px(48,48);
+  c.ell(24,52,23,15,SU).ell(24,52,23,15,SU); // hombros
+  c.rect(4,44,40,4,SU);
+  c.line(16,38,21,47,SU2).line(32,38,27,47,SU2); // solapas
+  c.rect(19,36,10,5,W).p(19,40,null).p(28,40,null);
+  c.rect(23,39,2,9,T).p(22,39,T).p(25,39,T);
+  c.rect(20,31,8,6,SH);
+  c.ell(13,23,2.2,3.2,S).ell(35,23,2.2,3.2,S).p(13,23,SH).p(35,23,SH);
+  c.ell(24,21,10.5,12.5,S);
+  c.recolor(30,12,6,22,S,SH); // sombra lado derecho
+  c.ell(24,11,11.5,6.5,H);    // pelo
+  c.rect(13,11,3,9,H).rect(32,11,3,9,H);
+  c.rect(25,12,9,3,H).rect(14,12,6,2,H).p(24,13,H).p(23,14,S);
+  c.line(18,9,26,8,HL).line(27,10,32,12,HL); // brillo del pelo
+  if(mood==="alarma"){
+    c.line(16,17,20,15,H).line(16,18,20,16,H).line(27,15,31,17,H).line(27,16,31,18,H);
+    c.rect(16,19,5,3,E).rect(27,19,5,3,E).p(18,20,P).p(29,20,P);
+    c.rect(16,22,5,1,SH).rect(27,22,5,1,SH);
+    c.line(24,21,25,26,SH).rect(23,27,3,1,SH);
+    c.ell(24.5,31,3.2,2.2,"#4a1f1a").rect(22,30,5,1,E);
+    c.p(33,15,"#bfe3ff").p(33,16,"#bfe3ff").p(34,17,"#9fd0f5"); // gota de sudor
+  } else {
+    c.rect(16,18,5,1,H).p(15,19,H).rect(27,18,5,1,H).p(32,19,H);
+    c.rect(16,20,5,2,E).rect(27,20,5,2,E).rect(18,20,2,2,P).rect(29,20,2,2,P);
+    c.rect(16,22,5,1,SH).rect(27,22,5,1,SH);
+    c.line(24,21,25,26,SH).rect(23,27,3,1,SH);
+    c.rect(21,30,7,1,M).p(28,29,M).p(20,29,SH);
+  }
+  c.rect(20,34,9,1,SH);
+  c.outline(OL);
+  return c.svg();
+}
+
+/* Retratos del jefe: silueta con su atributo (sin rostro) */
+function jefeSVG(attr){
+  const SIL="#2c2a33", GO="#d8a442", GO2="#a87a28", BK="#141414", WH="#efe6cf", RD="#a8322a";
+  const c = Px(32,32);
+  c.ell(16,34,14,9,SIL).rect(13,22,6,6,SIL).ell(16,15,6.5,8,SIL);
+  if(["corona","zar","casco"].includes(attr)) c.rect(3,27,5,2,GO).rect(24,27,5,2,GO).rect(13,25,6,2,RD);
+  else c.rect(13,25,6,2,WH).p(16,27,BK);
+  if(attr==="corona") c.rect(10,5,12,4,GO).p(10,4,GO).p(13,3,GO).p(16,2,GO).p(19,3,GO).p(21,4,GO).p(16,6,RD).p(12,6,"#2f6fb0").p(20,6,"#2f6fb0").rect(10,8,12,1,GO2);
+  if(attr==="zar") c.ell(16,6,6,4,GO).rect(10,7,12,2,GO2).rect(15,0,2,3,GO).rect(14,1,4,1,GO).p(16,5,RD);
+  if(attr==="casco") c.ell(16,9,8,5.5,BK).rect(7,11,18,2,BK).rect(15,0,2,5,GO).ell(16,9,2.5,2,GO);
+  if(attr==="chistera") c.rect(10,0,12,9,BK).rect(10,6,12,2,"#5a1a1a").rect(7,9,18,2,BK);
+  if(attr==="bombin") c.ell(16,8,7,5,BK).rect(7,10,18,2,BK).rect(9,9,14,1,"#2a2a2a");
+  if(attr==="gorra") c.ell(16,9,8,4,"#3a3a3a").rect(6,10,10,2,BK).rect(10,7,12,1,"#4a4a4a");
+  if(attr==="lentes") c.ell(13,15,2.4,1.9,"#cfd8e0").ell(19,15,2.4,1.9,"#cfd8e0").ell(13,15,1.2,.9,SIL).ell(19,15,1.2,.9,SIL).p(16,15,"#cfd8e0");
+  if(attr==="ministro") c.rect(15,27,2,5,"#7a1f2a").p(14,27,"#7a1f2a").p(17,27,"#7a1f2a");
+  if(attr==="banda") c.line(5,25,25,33,RD).line(6,25,26,33,WH).line(7,25,27,33,RD).ell(22,29,1.5,1.5,GO);
+  return c.svg();
+}
+
+/* ===================== Banderas ===================== */
+function flag(id){
+  const H = cs => cs.map((c,i)=>`<rect x="0" y="${i*40/cs.length}" width="60" height="${40/cs.length+.5}" fill="${c}"/>`).join("");
+  const V = cs => cs.map((c,i)=>`<rect x="${i*20}" y="0" width="20.5" height="40" fill="${c}"/>`).join("");
+  let b = "";
+  if(id==="ah") b = H(["#1b1b1b","#e5b92e"]);
+  if(id==="se") b = H(["#c6363c","#0c4076","#ffffff"]);
+  if(id==="ru") b = H(["#ffffff","#1c57a5","#d52b1e"]);
+  if(id==="de") b = H(["#1b1b1b","#ffffff","#dd0000"]);
+  if(id==="fr") b = V(["#0055a4","#ffffff","#ef4135"]);
+  if(id==="be") b = V(["#1b1b1b","#fdda24","#ef3340"]);
+  if(id==="rs") b = `<rect width="60" height="40" fill="#c8102e"/>`;
+  if(id==="tr") b = `<rect width="60" height="40" fill="#e30a17"/><circle cx="24" cy="20" r="10" fill="#fff"/><circle cx="27" cy="20" r="8" fill="#e30a17"/><path d="M36,20 l4,-2 -1,4 2,-3 -4,0 3,3z" fill="#fff"/>`;
+  if(id==="gb") b = `<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/><rect x="24" y="0" width="12" height="40" fill="#fff"/><rect x="0" y="14" width="60" height="12" fill="#fff"/><rect x="26.5" y="0" width="7" height="40" fill="#c8102e"/><rect x="0" y="16.5" width="60" height="7" fill="#c8102e"/>`;
+  if(id==="us"){ for(let i=0;i<7;i++) b += `<rect x="0" y="${i*40/7}" width="60" height="${40/7+.3}" fill="${i%2?"#ffffff":"#b22234"}"/>`; b += `<rect width="26" height="22.9" fill="#3c3b6e"/>`; for(let y=0;y<4;y++) for(let x=0;x<5;x++) b += `<rect x="${3+x*4.6}" y="${3+y*5}" width="1.6" height="1.6" fill="#fff"/>`; }
+  return `<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">${b}</svg>`;
+}
+
+/* ===================== Mapa de Europa, fronteras de 1914 ===================== */
+const MAP = {"W": 168, "H": 102, "LON0": -24.0, "LON1": 44.0, "LAT0": 35.0, "LAT1": 62.0, "rle": ".40N4.28N31.8R57.42N.28N32.9R56.42N.28N31.10R56.71N31.10R56.56N2.13N32.9R56.55N3.13N33.8R56.55N2.14N34.8R13.R.R39.55N2.15N34.8R10.6R38.56N.15N35.9R4.8R40.71N35.13R7.2R40.51N3.18N34.11R51.50N3.19N13.N18.12R52.47G.3N2.19N11.4N16.14R51.42N3.G6.21N9.5N14.16R51.41N4.G6.22N6.7N14.16R51.41N3.G5.26N.10N14.3N4.11R49.40N3.2G9.30N2.2N13.3N3.7R2.3R49.40N2.3G10.27N5.N13.3N2.6R5.2R49.40N2.3G10.25N7.2N11.4N2.6R5.R50.40N.3G10.25N6.2N13.4N.6R57.44G10.25N9.2N9.12R57.44G9.26N8.2N10.12R57.43N2G8.26N7.N12.11RDR56.43N2G9.25N16.16DR56.43N.GNG9.23N16.16DR56.39G2.G4.G9.24N13.N3.14D2R55.38G7.G10.24D4N7.4N2.14D5R52.37G20.23D4.N5.12D3.3D8R52.34G.2G8.3N.G8.23D4.6D.7D7.2D8R52.34G12.N2.G8.22D7.2D5.3D19R52.34G11.2N.3G8.21D36R52.34G10.7G8.17D38R54.34G11.3N2.G9.14N2D36R56.36G9.3G12.12N4D34R58.35G10.2G16.7N6D30R62.35G9.5G15.6N5D31R62.33G.G9.5G15.6N2.N3D29R63.33G11.2G18.5N7D28R64.34G6.6G16.6N5D32R63.35G4.11G11.6N4BN2D31R63.48G15.3B7ND31R63.48G15F3B7D32R63.47G13.3F5B6D22AD9R62.46G5.G.G.8F6B5D18A7D7R7AR3A3R48.45G6.11F8BFB2D16A9D9R2A11R47.45G2.13F12B2D17A12D3A15R47.54F3.2F14BND16A31R46.54F20D18A32R44.55F19D19A31R44.50F2.3F20D19A30R44.47F29D18A30R44.47F29D17A32N2R41.47F29D16A32N4R40.48F28D16A33N5R38.51F25D16A33N6R37.52F25N5A2DADA37N7R37.54F22N6A42N7R23.2R12.54F22N8A40N7R37.55F22N2IN2I3A4I2A32N9R5.R10.4R16.56F21N2I6A3I4A31N10R2.3R8.7R15.56F21I8A3I4A31N11.8R2.9R15.56F21I8A2I5A23N7AN10.7R6.6R16.56F21I15A23N18.6R7.R3.2R16.56F21I13.3A22N18.8R27.56F21I14.2A2.A12SA6N18.9R4.R2.2R17.56F21I14.2A.2A12S2A5SN15.10R4.6R17.56F21I13.7A11S5ASN16.11R2.9R15.56F23I.3I7.6A12S8N14.25R13.39N.15F23I2.4I7.6A11S7N15.26R12.38N9.4N2.2F23.6I9.5A10S7N15.27R11.37N17F15.F7.8I9.4A.A7S8N15.28R10.36N19F13.4F4.6I.2I9.8A4NS9N13.30R9.36N21F10.14I2.2I9.8A4N2S7N14.32R7.37N21F3NF5.13I3.3I9.9A2N2S7N13.33R7.37N25F5.13I3.4I9.9AN3S6N14.33R6.37N31.12I3.5I9.I.7N4S6N13.12O5.16R6.37N31.12I3.6I11.7N3S6N13.10O10.13R6.37N28.15I3.7I9.8N3S6N14.7O12.12O5R2.37N28.16I2.9I10.5N3S6N15O4.O15.10O5R2.37N25.17I4.10I10.4N3S5N15O37R.37N25.17I5.10I10.3N4S2N6.4N4.3O38.37N23.20I4.12I9.2N12.5NO43.37N23.20I4.12I5.I4.N8.N4.3NO44.37N22.21I4.13I4.2I2.2N12.4O45.36N23.21I4.14I3.3I.2N9.7O45.36N23.20I5.14I4.6N9.6ONO43.36N23.21I3.16I3.8N7.6N2O43.35N25.38I4.8N9.5NO43.35N25.38I3.9N10.3NO44.36N23.33I.4I3.9N11.3NO44.37N21.32I9.10N2.N9.2NO44.37N21.32I7.I.11N11.3N2O42.37N21.32I7.13N.N6.N7O42.37N18.26N4.8I4.15N5.2N4.2NO42.37N3.2N13.19N5.N5.N.7I4.14N4.3N5.NO42.43N11.12N21.8I2.16N4.2N5.N2.O40.43N5.13N25.28N3.3N4.4ONO5.3O6.O23.43N4.13N26.8N.20N2.5N.4N2.2O4.4O5.3O21.45N.12N28.8N2.31N2.10O4.4O21.44N2.10N31.30N3.23G2.2O21.44N3.4N.4N31.30N6.N.15G4.3O21.43N44.30N8.13G5.4O21"};
+const GRID = (() => { const out=[]; const re=/([^\d])(\d*)/g; let m; while((m=re.exec(MAP.rle))){ if(!m[1]) break; const n=m[2]?+m[2]:1; for(let i=0;i<n;i++) out.push(m[1]); } return out; })();
+function proj(lon,lat){ return [ (lon-MAP.LON0)/(MAP.LON1-MAP.LON0)*MAP.W, (MAP.LAT1-lat)/(MAP.LAT1-MAP.LAT0)*MAP.H ]; }
+const PLACES = {
+  GB:{lon:-1.8,lat:53.4,n:"Inglaterra",code:"G",f:"gb"}, FR:{lon:2.4,lat:46.6,n:"Francia",code:"F",f:"fr"},
+  BE:{lon:4.7,lat:50.6,n:"Bélgica",code:"B",f:"be"}, AL:{lon:11.5,lat:52.2,n:"Alemania",code:"D",f:"de"},
+  AH:{lon:18.5,lat:47.6,n:"Austria-Hungría",code:"A",f:"ah"}, SE:{lon:21.0,lat:43.6,n:"Serbia",code:"S",f:"se"},
+  RU:{lon:35,lat:55.5,n:"Rusia",code:"R",f:"ru"}, TR:{lon:32.8,lat:39.9,n:"Turquía",code:"O",f:"tr"},
+  US:{lon:-19,lat:44,n:"EE.UU. (al otro lado del Atlántico)",code:null,f:"us"}
+};
+const TINT = {".":"#8fb0b8","N":"#cdbf98","G":"#b9c4d6","F":"#a9bfdc","B":"#e7d77f","D":"#a7a7a7","A":"#e2ab8c","S":"#d98f8f","R":"#a3c79d","O":"#d0b98c","I":"#cfc6a6"};
+function shade(hex,k){ const n=parseInt(hex.slice(1),16); const r=Math.round((n>>16&255)*k), g=Math.round((n>>8&255)*k), b=Math.round((n&255)*k); return `rgb(${Math.min(r,255)},${Math.min(g,255)},${Math.min(b,255)})`; }
+function drawMap(cv, m){
+  const S2=5, W=MAP.W, H=MAP.H; cv.width=W*S2; cv.height=H*S2;
+  const ctx=cv.getContext("2d"); ctx.imageSmoothingEnabled=false;
+  const youCode = PLACES[m.you] && PLACES[m.you].code;
+  const down = (m.down||[]).map(k=>PLACES[k].code);
+  const at=(x,y)=> (x<0||y<0||x>=W||y>=H) ? "." : GRID[y*W+x];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const c=at(x,y); let col;
+    if(c==="."){ col = ((x*7+y*3)%11===0) ? "#9cbcc3" : TINT["."]; }
+    else {
+      col = c===youCode ? "#f0c24a" : TINT[c];
+      const edge = [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)!==c);
+      if(edge) col = at(x+1,y)==="."||at(x-1,y)==="."||at(x,y+1)==="."||at(x,y-1)==="." ? "#4a3a28" : shade(c===youCode?"#f0c24a":TINT[c],.62);
+      else if(down.includes(c) && (x+y)%4===0) col = shade(TINT[c],.72);
+    }
+    ctx.fillStyle=col; ctx.fillRect(x*S2,y*S2,S2,S2);
+  }
+}
+function mapOverlay(m, names){
+  const st = {ali:{s:"#2f6a24",d:""}, ten:{s:"#b8352a",d:"2.5 1.6"}, inv:{s:"#b8352a",d:""}, gar:{s:"#2f4f8a",d:".8 1.4"}};
+  const pt = k => proj(PLACES[k].lon, PLACES[k].lat);
+  let e = "";
+  m.edges.forEach(([a,b,t])=>{
+    const [x1,y1]=pt(a), [x2,y2]=pt(b), s=st[t];
+    let X2=x2, Y2=y2;
+    if(t==="inv"){ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy); X2=x2-dx/L*4; Y2=y2-dy/L*4; }
+    e += `<line x1="${x1}" y1="${y1}" x2="${X2}" y2="${Y2}" stroke="#fff8e6" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`;
+    e += `<line x1="${x1}" y1="${y1}" x2="${X2}" y2="${Y2}" stroke="${s.s}" stroke-width="1.2" stroke-linecap="round" ${s.d?`stroke-dasharray="${s.d}"`:""} ${t==="inv"?'marker-end="url(#ah)"':""}/>`;
+  });
+  let f = "";
+  m.nodes.forEach(k=>{
+    const [x,y]=pt(k), P=PLACES[k], you=k===m.you, dn=(m.down||[]).includes(k);
+    f += `<g>${you?`<rect x="${x-6}" y="${y-4.6}" width="12" height="9.2" fill="none" stroke="#f0c24a" stroke-width="1.2"/>`:""}
+      <svg x="${x-4.5}" y="${y-3}" width="9" height="6" viewBox="0 0 60 40" preserveAspectRatio="none">${flag(P.f).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>
+      <rect x="${x-4.5}" y="${y-3}" width="9" height="6" fill="none" stroke="#1d140e" stroke-width=".6"/>
+      ${dn?`<line x1="${x-6}" y1="${y-4.5}" x2="${x+6}" y2="${y+4.5}" stroke="#1d140e" stroke-width="1.1"/>`:""}
+      ${names||you?`<text x="${x}" y="${y+7.4}" text-anchor="middle" font-family="Pixelify Sans, monospace" font-size="3.6" font-weight="700" fill="#1d140e" stroke="#fff8e6" stroke-width=".9" paint-order="stroke">${P.n}${you?" (tú)":""}</text>`:""}</g>`;
+  });
+  return `<svg viewBox="0 0 ${MAP.W} ${MAP.H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b8352a"/></marker></defs>${e}${f}</svg>`;
+}
+
+/* ===================== Los ocho expedientes ===================== */
+const EXP = [
+{id:"ah", flag:"ah", pais:"Austria-Hungría", lugar:"Viena", fecha:"Julio de 1914",
+ rol:"Ministro de Relaciones Exteriores", jefe:"Su Majestad el Emperador", cargoJefe:"Emperador de Austria-Hungría", attr:"corona", tag:"Ultimátum a Serbia",
+ concepto:"la causa inmediata y el ultimátum",
+ intro:"Señor, llegó un telegrama urgente desde Sarajevo, Bosnia. Léalo y revise los documentos del escritorio. Cuando esté listo para decidir, toque la campanilla.",
+ tel:{de:"Sarajevo, Bosnia",fecha:"28 de junio de 1914",body:"Asesinado el archiduque Francisco Fernando, heredero al trono del Imperio. Autor: un nacionalista serbio de la organización Mano Negra."},
+ lib:["El Imperio reúne a *muchos pueblos que hablan idiomas distintos*, y varios sueñan con tener su propio país.","Serbia *alienta a los pueblos eslavos* que viven dentro del Imperio.","Si el asesinato del heredero queda sin castigo, *otros pueden atreverse*.","En el gobierno hay quienes quieren, hace tiempo, *anexar Serbia*."],
+ tra:["Triple Alianza: Alemania es *nuestra aliada*.","Telegrama desde Berlín, Alemania (5 de julio): el Káiser promete *apoyarnos en lo que hagamos contra Serbia, aunque Rusia intervenga*.","Advertencia: *Rusia apoya a Serbia*."],
+ map:{you:"AH",nodes:["GB","FR","BE","AL","AH","SE","RU"],edges:[["AH","AL","ali"],["AH","SE","ten"],["SE","RU","ali"]],cap:"Estás en Viena, Austria-Hungría. Alemania te respalda. Serbia tiene a Rusia detrás."},
+ q:"Su Majestad espera una decisión. ¿Qué hace Austria-Hungría?",
+ opts:[
+  {t:"Enviarle a Serbia un ultimátum humillante, con exigencias muy difíciles de aceptar.",ok:true},
+  {t:"Pedirle a Serbia que investigue el crimen por su cuenta, y esperar.",c:"¡Pero señor! Si dejamos la muerte del heredero en manos de los propios serbios, cada pueblo del Imperio va a entender que puede desafiarnos sin pagar el precio.",doc:"lib"},
+  {t:"Declararle la guerra a Rusia, protectora de Serbia, antes de que reaccione.",c:"¡Pero señor! Rusia no ha hecho nada. Atacaríamos al país más grande de Europa por un crimen serbio. Y el Káiser prometió respaldarnos contra Serbia, no en una guerra que empecemos nosotros contra Rusia.",doc:"tra"}],
+ okLine:"Coherente, señor. Si Serbia lo rechaza, tendremos nuestra justificación. Su Majestad quiere hablar con usted.",
+ whyQ:"Un ultimátum, ministro. ¿Y por qué eso y no otra cosa?",
+ reasons:[
+  {t:"Porque buscamos que Serbia lo rechace: así tenemos una justificación para atacarla y anexarla, con Alemania respaldándonos.",ok:true},
+  {t:"Porque queremos firmar una paz duradera con Serbia.",c:"¿Paz? Un ultimátum humillante no se redacta para que lo acepten, ministro.",doc:"lib"},
+  {t:"Porque así recuperaremos territorios que perdimos en una guerra anterior.",c:"Ese es el problema de Francia con Alsacia y Lorena, ministro. No el nuestro.",doc:"lib"}],
+ paso:[["23 de julio","Austria-Hungría envía el ultimátum."],["25 de julio","Serbia rechaza las condiciones."],["28 de julio","Austria-Hungría le declara la guerra a Serbia."]],
+ next:"La ficha cae: ahora le toca mover a Serbia."},
+
+{id:"se", flag:"se", pais:"Serbia", lugar:"Belgrado", fecha:"23 de julio de 1914",
+ rol:"Ministro de Relaciones Exteriores", jefe:"El Primer Ministro", cargoJefe:"Primer Ministro de Serbia", attr:"banda", tag:"Rechaza el ultimátum",
+ concepto:"por qué Serbia se atrevió a rechazar el ultimátum",
+ intro:"Señor, llegó un ultimátum desde Viena, Austria-Hungría. El plazo corre. Léalo y revise los documentos; la campanilla me llama cuando quiera decidir.",
+ tel:{de:"Viena, Austria-Hungría",fecha:"23 de julio de 1914",body:"Ultimátum de Austria-Hungría. Exige, entre otras cosas, que funcionarios austríacos investiguen el asesinato dentro de Serbia. Plazo: 48 horas."},
+ lib:["Austria-Hungría es *mucho más grande* que nosotros.","Aceptarlo todo significaría *dejar que otro país mande dentro de nuestras fronteras*.","En Viena, Austria-Hungría, hay quienes *quieren anexarnos*."],
+ tra:["Apoyo ruso: Rusia, la gran potencia eslava, *ha prometido apoyarnos*.","Advertencia: Alemania es *aliada de Austria-Hungría*."],
+ map:{you:"SE",nodes:["GB","FR","BE","AL","AH","SE","RU"],edges:[["AH","AL","ali"],["AH","SE","ten"],["SE","RU","ali"]],cap:"Estás en Belgrado, Serbia. Austria-Hungría te amenaza; Rusia te respalda."},
+ q:"El Primer Ministro necesita una respuesta antes de que venza el plazo. ¿Qué hace Serbia?",
+ opts:[
+  {t:"Rechazar las condiciones, confiando en el apoyo de Rusia.",ok:true},
+  {t:"Aceptar todas las condiciones sin discutir.",c:"¡Pero señor! Dejaríamos que funcionarios extranjeros mandaran dentro de Serbia. Hoy investigan; mañana gobiernan. Es justo lo que quieren en Viena, Austria-Hungría.",doc:"lib"},
+  {t:"Atacar a Austria-Hungría antes de que se cumpla el plazo.",c:"¡Pero señor! Somos mucho más pequeños. Si atacamos primero, quedamos como los agresores, y nos jugamos el apoyo de Rusia.",doc:"tra"}],
+ okLine:"Arriesgado, señor, pero coherente: no estaremos solos. El Primer Ministro quiere oír sus razones.",
+ whyQ:"¿Por qué se atreve a decirle que no a un imperio tanto más grande, ministro?",
+ reasons:[
+  {t:"Porque Rusia nos apoya: no enfrentaríamos solos a Austria-Hungría.",ok:true},
+  {t:"Porque Alemania es nuestra aliada.",c:"¿Alemania? Alemania es aliada de Austria-Hungría, ministro. Está del otro lado.",doc:"tra"},
+  {t:"Porque Austria-Hungría no tiene un ejército capaz de atacarnos.",c:"Tiene uno de los ejércitos más grandes de Europa. Justamente por eso necesitamos a alguien detrás.",doc:"tra"}],
+ paso:[["25 de julio","Serbia rechaza las condiciones del ultimátum."],["28 de julio","Austria-Hungría le declara la guerra."],["Fines de julio","Serbia pide ayuda a Rusia."]],
+ next:"La ficha cae: ahora le toca mover a Rusia."},
+
+{id:"ru", flag:"ru", pais:"Rusia", lugar:"San Petersburgo", fecha:"Fines de julio de 1914",
+ rol:"Ministro de Relaciones Exteriores", jefe:"Su Majestad el Zar", cargoJefe:"Zar de Rusia", attr:"zar", tag:"Apoya a Serbia",
+ concepto:"por qué Rusia apoyó a Serbia",
+ intro:"Señor, Serbia está en guerra y pide nuestra ayuda. Lea el telegrama y los documentos; toque la campanilla cuando quiera decidir.",
+ tel:{de:"Belgrado, Serbia",fecha:"28 de julio de 1914",body:"Austria-Hungría le declaró la guerra a Serbia. El gobierno serbio pide ayuda a Rusia."},
+ lib:["Rusia se considera *la protectora de los pueblos eslavos*, como los serbios.","Si Austria-Hungría se queda con Serbia, *gana poder en los Balcanes*, justo en nuestra zona de influencia.","Si dejamos caer a Serbia, *ningún pueblo eslavo volverá a confiar en nosotros*."],
+ tra:["Triple Entente: Francia es *nuestra aliada*.","Advertencia: Alemania es *aliada de Austria-Hungría*."],
+ map:{you:"RU",nodes:["GB","FR","BE","AL","AH","SE","RU"],edges:[["AH","AL","ali"],["AH","SE","ten"],["SE","RU","ali"],["RU","FR","ali"]],cap:"Estás en San Petersburgo, Rusia. Serbia te pide ayuda; Francia es tu aliada; Alemania respalda a Austria-Hungría."},
+ q:"El Zar espera su consejo. ¿Qué hace Rusia?",
+ opts:[
+  {t:"Apoyar a Serbia y preparar al ejército.",ok:true},
+  {t:"Dejar sola a Serbia para evitar una guerra grande.",c:"¡Pero señor! Si abandonamos a Serbia, Austria-Hungría se queda con los Balcanes y ningún pueblo eslavo vuelve a confiar en Rusia.",doc:"lib"},
+  {t:"Pedirle a Alemania que frene a Austria-Hungría.",c:"¡Pero señor! Alemania es aliada de Austria-Hungría. No va a frenar a su propio aliado.",doc:"tra"}],
+ okLine:"Coherente, señor. Aunque esto pone en marcha a todas las alianzas. Su Majestad lo espera.",
+ whyQ:"¿Por qué arriesgar al Imperio por un país pequeño, ministro?",
+ reasons:[
+  {t:"Porque somos los protectores de los eslavos, y si Austria-Hungría se traga a Serbia, gana poder en los Balcanes a costa nuestra.",ok:true},
+  {t:"Porque Serbia nos prometió colonias en África.",c:"¿Colonias? Serbia no tiene colonias, ministro.",doc:"lib"},
+  {t:"Porque queremos recuperar Alsacia y Lorena.",c:"Eso es lo que quiere Francia, ministro, no nosotros.",doc:"lib"}],
+ paso:[["Fines de julio","Rusia apoya a Serbia y prepara su ejército."],["Al mismo tiempo","Empieza a funcionar el sistema de alianzas: lo que era una guerra entre dos países se vuelve europea."]],
+ next:"La ficha cae: ahora le toca mover a Alemania."},
+
+{id:"de", flag:"de", pais:"Alemania", lugar:"Berlín", fecha:"1 de agosto de 1914",
+ rol:"Ministro de Relaciones Exteriores", jefe:"Su Majestad el Káiser", cargoJefe:"Káiser de Alemania", attr:"casco", tag:"Plan Schlieffen por Bélgica",
+ concepto:"el plan Schlieffen y el miedo a los dos frentes",
+ intro:"Señor, Rusia se mueve contra nuestra aliada. Revise el telegrama y los documentos antes de tocar la campanilla.",
+ tel:{de:"San Petersburgo, Rusia",fecha:"31 de julio de 1914",body:"Rusia apoya a Serbia y moviliza su ejército contra nuestra aliada, Austria-Hungría."},
+ lib:["Estamos entre dos enemigos: *Francia al oeste y Rusia al este*.","Pelear *en los dos frentes a la vez* es nuestra peor pesadilla.","Rusia es enorme, pero *tarda en reunir a todo su ejército*."],
+ tra:["Triple Alianza: Austria-Hungría es nuestra aliada. Le prometimos *apoyo pase lo que pase*.","Advertencia: *Francia es aliada de Rusia*.","Plan Schlieffen: cruzar *Bélgica, país neutral*, para *llegar rápido a París*."],
+ map:{you:"AL",nodes:["GB","FR","BE","AL","AH","SE","RU"],edges:[["AH","AL","ali"],["SE","RU","ali"],["RU","AH","ten"],["RU","FR","ali"]],cap:"Estás en Berlín, Alemania, entre Francia y Rusia, que son aliadas. Bélgica es neutral."},
+ q:"El Káiser exige una decisión. ¿Qué hace Alemania?",
+ opts:[
+  {t:"Declararle la guerra a Rusia y a Francia, y aplicar el plan Schlieffen: cruzar Bélgica para derrotar rápido a Francia.",ok:true},
+  {t:"Dejar sola a Austria-Hungría para evitar la guerra.",c:"¡Pero señor! Le prometimos apoyo pase lo que pase. Si la dejamos caer, quedamos solos entre Francia y Rusia.",doc:"tra"},
+  {t:"Atacar solo a Rusia y esperar a ver qué hace Francia.",c:"¡Pero señor! Francia es aliada de Rusia: nos atacaría por la espalda mientras peleamos en el este. Lo que más tememos es pelear en dos frentes a la vez.",doc:"lib"}],
+ okLine:"Coherente con el plan, señor. Aunque Bélgica es neutral, y eso va a tener consecuencias. El Káiser quiere una explicación.",
+ whyQ:"¿Por qué atacar primero a Francia, ministro, si el problema empezó con Rusia?",
+ reasons:[
+  {t:"Porque si derrotamos rápido a Francia, después podemos concentrarnos en Rusia, que tarda en reunir su ejército, y no pelear en dos frentes a la vez.",ok:true},
+  {t:"Porque queremos quedarnos con las colonias de Bélgica.",c:"Bélgica es el camino, ministro, no el objetivo. El objetivo es París.",doc:"tra"},
+  {t:"Porque Francia asesinó al archiduque.",c:"El asesino fue un nacionalista serbio, ministro. No confunda los expedientes.",doc:"lib"}],
+ paso:[["1 de agosto","Alemania le declara la guerra a Rusia."],["3 de agosto","Le declara la guerra a Francia."],["4 de agosto","Invade Bélgica, un país neutral."]],
+ next:"La ficha cae: ahora le toca mover a Inglaterra."},
+
+{id:"gb", flag:"gb", pais:"Inglaterra", lugar:"Londres", fecha:"4 de agosto de 1914",
+ rol:"Ministro de Relaciones Exteriores", jefe:"El Primer Ministro", cargoJefe:"Primer Ministro británico", attr:"chistera", tag:"Entra a la guerra",
+ concepto:"por qué entró Inglaterra",
+ intro:"Señor, noticias del continente. Fíjese bien desde dónde llega el telegrama.",
+ tel:{de:"Bruselas, Bélgica",fecha:"4 de agosto de 1914",body:"Tropas alemanas cruzan la frontera de Bélgica, país neutral, rumbo a Francia."},
+ lib:["Alemania es *nuestra gran rival*: compite con nosotros por las colonias y por el poder en el mar.","Bélgica queda *justo frente a nuestras costas*, al otro lado del canal.","Austria-Hungría y Serbia *no nos amenazan directamente*."],
+ tra:["Tratado de Londres, 1839: garantizamos *la neutralidad de Bélgica*.","Triple Entente: *Francia y Rusia* son nuestras aliadas."],
+ map:{you:"GB",nodes:["GB","FR","BE","AL","AH","SE","RU"],edges:[["AL","BE","inv"],["GB","BE","gar"],["GB","FR","ali"],["FR","RU","ali"],["AH","AL","ali"]],cap:"Estás en Londres, Inglaterra. Alemania acaba de entrar a Bélgica, el país cuya neutralidad garantizas."},
+ q:"El Primer Ministro reúne al gabinete. ¿Qué hace Inglaterra?",
+ opts:[
+  {t:"Entrar a la guerra contra Alemania.",ok:true},
+  {t:"Mantenerse neutral: el conflicto es entre otros.",c:"¡Pero señor! Nos comprometimos a defender la neutralidad de Bélgica. Y si Alemania derrota a Francia y se queda con la costa belga, la tendremos al frente.",doc:"tra"},
+  {t:"Aliarse con Alemania para repartirse las colonias de Francia.",c:"¡Pero señor! Alemania es nuestra gran rival por las colonias, y acaba de invadir un país que juramos proteger.",doc:"lib"}],
+ okLine:"Coherente, señor. Bélgica era la línea que no podían cruzar. El Primer Ministro lo espera.",
+ whyQ:"¿Por qué entrar ahora, ministro, si Austria-Hungría y Serbia no nos amenazaban?",
+ reasons:[
+  {t:"Porque Alemania invadió Bélgica, un país neutral que nos comprometimos a proteger, y quedaría frente a nuestras costas.",ok:true},
+  {t:"Porque Alemania hundió el Lusitania.",c:"Eso viene más adelante, ministro, y va a empujar a Estados Unidos, no a nosotros.",doc:"tel"},
+  {t:"Porque Serbia nos pidió ayuda directamente.",c:"Serbia le pidió ayuda a Rusia, ministro. Lo que nos mueve hoy pasó en Bélgica.",doc:"tel"}],
+ paso:[["4 de agosto","Inglaterra entra a la guerra contra Alemania. Europa está envuelta en una Gran Guerra."],["Septiembre","Francia frena a Alemania en el río Marne: el plan Schlieffen fracasa."],["1914 a 1916","El frente se estanca en trincheras desde Suiza hasta el Mar del Norte."]],
+ next:"Pasan casi tres años. La ficha siguiente está al otro lado del océano."},
+
+{id:"us", flag:"us", pais:"Estados Unidos", lugar:"Washington", fecha:"Abril de 1917",
+ rol:"Secretario de Estado", jefe:"El Presidente Wilson", cargoJefe:"Presidente de Estados Unidos", attr:"lentes", tag:"Declara la guerra a Alemania",
+ concepto:"por qué entró Estados Unidos",
+ intro:"Señor, otro informe del Atlántico. Léalo y revise los documentos antes de tocar la campanilla.",
+ tel:{de:"Nueva York, Estados Unidos",fecha:"1917",body:"Submarinos alemanes siguen hundiendo barcos en su bloqueo a Inglaterra. El Lusitania, un barco inglés con pasajeros estadounidenses, ya fue hundido."},
+ lib:["Somos *neutrales desde 1914*.","Tenemos *derecho a navegar libremente*: el bloqueo alemán viola el 'derecho de gentes', es decir, el derecho internacional.","El bloqueo *golpea nuestro comercio* y *pone en riesgo a nuestros ciudadanos*.","Ya *rompimos relaciones diplomáticas* con Alemania."],
+ tra:["Política exterior: *no tenemos alianzas militares* en Europa.","Informe del frente: en el Frente Occidental la guerra está *estancada en trincheras*; nadie logra avanzar."],
+ map:{you:"US",nodes:["US","GB","FR","BE","AL","AH","RU"],edges:[["AL","US","ten"],["AL","GB","ten"],["GB","FR","ali"],["FR","RU","ali"],["AH","AL","ali"]],cap:"Estás en Washington, Estados Unidos, al otro lado del Atlántico. El bloqueo alemán afecta tus barcos."},
+ q:"El Presidente Wilson pide su consejo antes de ir al Congreso. ¿Qué hace Estados Unidos?",
+ opts:[
+  {t:"Declararle la guerra a Alemania.",ok:true},
+  {t:"Seguir neutrales y aceptar el bloqueo.",c:"¡Pero señor! Aceptar el bloqueo es aceptar que Alemania decida por dónde navegan nuestros barcos y cuántos ciudadanos más mueren en el mar.",doc:"lib"},
+  {t:"Declararle la guerra a Inglaterra, porque el Lusitania era un barco inglés.",c:"¡Pero señor! Inglaterra no hundió el Lusitania. Lo hundió un submarino alemán. Relea el telegrama.",doc:"tel"}],
+ okLine:"Coherente, señor. El Atlántico ya no es neutral. El Presidente quiere oír su argumento.",
+ whyQ:"¿Por qué ahora, después de casi tres años de neutralidad?",
+ reasons:[
+  {t:"Porque el bloqueo alemán viola nuestro derecho a navegar libremente y hunde barcos con ciudadanos estadounidenses. El Lusitania es la prueba.",ok:true},
+  {t:"Porque Alemania invadió Bélgica.",c:"Eso fue en 1914, y movió a Inglaterra. Lo que nos afecta a nosotros pasa en el mar.",doc:"lib"},
+  {t:"Porque Rusia nos pidió que peleáramos en su lugar.",c:"Rusia no nos ha pedido nada. Nuestro problema con Alemania está en el Atlántico.",doc:"tel"}],
+ paso:[["Abril de 1917","El Congreso aprueba la declaración de guerra contra Alemania."],["Desde entonces","La guerra llega a América y se vuelve mundial."],["1918","Estados Unidos aporta fuerzas nuevas a la Entente."]],
+ next:"La ficha cae... pero al otro lado de Europa, otra ficha está a punto de salir del juego."},
+
+{id:"rs", flag:"rs", pais:"Rusia", lugar:"Petrogrado", fecha:"Marzo de 1918",
+ rol:"Comisario de Asuntos Exteriores", jefe:"Lenin", cargoJefe:"Jefe del gobierno bolchevique", attr:"gorra", tag:"Sale de la guerra",
+ concepto:"la salida de Rusia",
+ intro:"Camarada, Alemania ofrece un tratado. Lea el telegrama y los documentos; la campanilla me llama.",
+ tel:{de:"Brest-Litovsk, Rusia",fecha:"Marzo de 1918",body:"La revolución bolchevique derrocó al gobierno del zar y llevó a Lenin al poder. Alemania ofrece firmar la paz en Brest-Litovsk, Rusia."},
+ lib:["Después de casi cuatro años de guerra, *el país está agotado*: soldados que abandonan el frente y hambre en las ciudades.","El nuevo gobierno *llegó al poder prometiendo paz*.","La guerra fue *una de las razones de la caída del zar*."],
+ tra:["Entente: seguimos formalmente aliados con *Francia e Inglaterra*.","Oferta alemana: *la paz a cambio de quedarse con territorios*."],
+ map:{you:"RU",nodes:["US","GB","FR","BE","AL","AH","RU"],edges:[["RU","AL","ten"],["US","FR","ali"],["GB","FR","ali"],["AH","AL","ali"]],cap:"Estás en Petrogrado, Rusia. Alemania avanza en el este. Estados Unidos pelea muy lejos, en el oeste."},
+ q:"Lenin quiere una respuesta. ¿Qué hace Rusia?",
+ opts:[
+  {t:"Firmar la paz con Alemania y salir de la guerra (tratado de Brest-Litovsk).",ok:true},
+  {t:"Seguir peleando junto a la Entente hasta el final.",c:"¡Pero camarada! El pueblo y el ejército no dan más. El zar cayó en parte por esta guerra. Si seguimos, el próximo en caer puede ser este gobierno.",doc:"lib"},
+  {t:"Esperar a que Estados Unidos derrote a Alemania por nosotros.",c:"¡Pero camarada! Estados Unidos pelea en el Frente Occidental, a miles de kilómetros. Mientras esperamos, Alemania sigue avanzando en el este.",doc:"map"}],
+ okLine:"Coherente, camarada. Duro, pero coherente. Lenin quiere escuchar su razonamiento.",
+ whyQ:"¿Por qué aceptar una paz que nos cuesta territorios, comisario?",
+ reasons:[
+  {t:"Porque el país está agotado y prometimos paz: seguir en la guerra podría derribarnos, como derribó al zar.",ok:true},
+  {t:"Porque Alemania es nuestra aliada.",c:"Alemania es el enemigo con el que estamos en guerra, comisario.",doc:"tra"},
+  {t:"Porque ya ganamos la guerra.",c:"Si hubiéramos ganado, no estaríamos negociando con quien nos invade, comisario.",doc:"lib"}],
+ paso:[["Marzo de 1918","Rusia firma el tratado de Brest-Litovsk y sale de la guerra."],["Abril a agosto","Alemania se concentra en el Frente Occidental, pero las fuerzas nuevas de EE.UU. inclinan la balanza: la Entente hace retroceder a los Imperios Centrales."],["Septiembre","Se rinden Bulgaria y Austria."],["11 de noviembre","Se rinde Alemania."]],
+ next:"La guerra terminó. Falta la última jugada: decidir quién paga."},
+
+{id:"fr", flag:"fr", pais:"Francia", lugar:"Versalles", fecha:"1919",
+ rol:"Ministro de Relaciones Exteriores", jefe:"El Primer Ministro de Francia", cargoJefe:"Primer Ministro de Francia", attr:"bombin", tag:"Condiciones de Versalles",
+ concepto:"el Tratado de Versalles",
+ intro:"Señor, los vencedores redactan la paz y Francia debe presentar sus condiciones. Revise todo antes de tocar la campanilla.",
+ tel:{de:"Versalles, Francia",fecha:"1919",body:"Alemania se rindió. Los vencedores redactan el tratado de paz. Francia debe presentar sus condiciones."},
+ lib:["El Frente Occidental se peleó *en nuestro territorio*: ciudades, campos y fábricas destruidos.","*Más de 8 millones de muertos* en toda la guerra.","*Alsacia y Lorena* siguen en manos alemanas desde 1871."],
+ tra:["Propuesta de Estados Unidos: el presidente Wilson propone *14 puntos para preservar la paz* y crear una *Sociedad de las Naciones*.","Mesa de negociación: *Inglaterra y Estados Unidos* son nuestros aliados."],
+ map:{you:"FR",down:["AL","AH","RU","TR"],nodes:["US","GB","FR","BE","AL","AH","RU","TR"],edges:[["FR","AL","ten"],["GB","FR","ali"],["US","FR","ali"]],cap:"Estás en Versalles, Francia. Las banderas tachadas son los imperios que se están derrumbando. El mapa muestra las fronteras de 1914."},
+ q:"El Primer Ministro pide sus condiciones. ¿Qué exige Francia?",
+ opts:[
+  {t:"Culpar a Alemania de la guerra y exigirle: devolver Alsacia y Lorena, pagar indemnizaciones, entregar sus colonias y reducir su ejército.",ok:true},
+  {t:"Perdonar a Alemania sin condiciones, para empezar de cero.",c:"¡Pero señor! ¿Quién paga la reconstrucción de nuestras ciudades destruidas? ¿Y Alsacia y Lorena se quedan en manos alemanas?",doc:"lib"},
+  {t:"Ocupar toda Alemania y anexarla a Francia.",c:"¡Pero señor! Nuestros aliados no lo aceptarían: buscan preservar la paz con una Sociedad de las Naciones, no crear un imperio francés más grande que el alemán.",doc:"tra"}],
+ okLine:"Coherente con nuestros intereses, señor. El Primer Ministro lo espera.",
+ whyQ:"¿Por qué condiciones tan duras, ministro?",
+ reasons:[
+  {t:"Porque la guerra destruyó nuestro territorio, queremos recuperar Alsacia y Lorena, y debilitar a Alemania para que no pueda volver a amenazarnos.",ok:true},
+  {t:"Porque Alemania sigue siendo la potencia más fuerte de Europa.",c:"Alemania acaba de rendirse, ministro. Justamente queremos que no vuelva a ser fuerte.",doc:"lib"},
+  {t:"Porque Estados Unidos nos ordenó castigarla.",c:"Wilson propone paz y cooperación, ministro. La dureza es una exigencia nuestra.",doc:"tra"}],
+ paso:[["1919","Tratado de Versalles: Alemania es declarada responsable de la guerra, devuelve Alsacia y Lorena, pierde sus colonias, paga indemnizaciones y reduce su ejército."],["Después","Desaparecen cuatro imperios: Alemania, Austria-Hungría, Turquía y Rusia. Surgen nuevos países."],["También","Nace la Sociedad de las Naciones. Europa pierde su hegemonía; Estados Unidos y Japón ganan poder."]],
+ next:"Fin de la cadena."}
+];
+const NAMES = {ah:["Franz","Huber"], se:["Milan","Petrović"], ru:["Iván","Petrov"], de:["Karl","Becker"], gb:["William","Brown"], us:["James","Miller"], rs:["Mijaíl","Volkov"], fr:["Pierre","Martin"]};
+const THEMES = {
+ ah:{room:{wall:"#2a2824","wall-lo":"#211f1c",wain:"#4a3d1e","wain-lo":"#362c15","wain-top":"#6a5628",desk:"#8a6a22","desk-hi":"#a07c2a","desk-lo":"#5e4814","desk-top":"#b8902e",door:"#2e2c28","door-lo":"#24221f",frame:"#b8902e"},
+     it:{mBody:"#1b1b1b",mTrim:"#e5b92e",tel:"#1b1b1b",lib:"#1b1b1b",libBand:"#e5b92e",ribbon:"#1b1b1b",seal:"#c9a227",mapR:"#e5b92e",bell:"#e5b92e",bellHi:"#fff1b8"}},
+ se:{room:{wall:"#4a1d20","wall-lo":"#3d171a",wain:"#24365a","wain-lo":"#1b2a48","wain-top":"#34507e",desk:"#2f4370","desk-hi":"#3a5288","desk-lo":"#1f2e50","desk-top":"#4a64a0",door:"#e2ddd2","door-lo":"#cfc8ba",frame:"#24365a"},
+     it:{mBody:"#0c4076",mTrim:"#c6363c",tel:"#c6363c",lib:"#c6363c",libBand:"#0c4076",ribbon:"#0c4076",seal:"#c6363c",mapR:"#c6363c",bell:"#d3d8e0",bellHi:"#ffffff"}},
+ ru:{room:{wall:"#1d2b4e","wall-lo":"#17233f",wain:"#c9c3b6","wain-lo":"#b3ad9f","wain-top":"#e8e3d8",desk:"#7a2620","desk-hi":"#90302a","desk-lo":"#521915","desk-top":"#a83a30",door:"#e8e3d8","door-lo":"#d0cabd",frame:"#1d2b4e"},
+     it:{mBody:"#1c57a5",mTrim:"#f2f2f2",tel:"#1c57a5",lib:"#1c57a5",libBand:"#d52b1e",ribbon:"#d52b1e",seal:"#d52b1e",mapR:"#1c57a5",bell:"#d3d8e0",bellHi:"#ffffff"}},
+ de:{room:{wall:"#2a2a2a","wall-lo":"#222222",wain:"#d9d6cf","wain-lo":"#c4c0b8","wain-top":"#efece6",desk:"#7a1c1c","desk-hi":"#922424","desk-lo":"#521212","desk-top":"#a83030",door:"#1e1e1e","door-lo":"#161616",frame:"#d9d6cf"},
+     it:{mBody:"#1b1b1b",mTrim:"#f2f2f2",tel:"#dd0000",lib:"#1b1b1b",libBand:"#dd0000",ribbon:"#1b1b1b",seal:"#dd0000",mapR:"#dd0000",bell:"#d3d8e0",bellHi:"#ffffff"}},
+ gb:{room:{wall:"#17234a","wall-lo":"#121c3c",wain:"#d9d6cf","wain-lo":"#c4c0b8","wain-top":"#efece6",desk:"#7a1f26","desk-hi":"#922830","desk-lo":"#53141a","desk-top":"#a8343c",door:"#e8e3d8","door-lo":"#d0cabd",frame:"#7a1f26"},
+     it:{mBody:"#012169",mTrim:"#c8102e",tel:"#012169",lib:"#012169",libBand:"#c8102e",ribbon:"#c8102e",seal:"#c8102e",mapR:"#012169",bell:"#d3d8e0",bellHi:"#ffffff"}},
+ us:{room:{wall:"#4a1a1f","wall-lo":"#3d1519",wain:"#e2ddd2","wain-lo":"#cfc8ba","wain-top":"#f0ece4",desk:"#2b2f5e","desk-hi":"#363b74","desk-lo":"#1d2042","desk-top":"#454b8a",door:"#e8e3d8","door-lo":"#d0cabd",frame:"#2b2f5e"},
+     it:{mBody:"#3c3b6e",mTrim:"#b22234",tel:"#3c3b6e",lib:"#b22234",libBand:"#3c3b6e",ribbon:"#3c3b6e",seal:"#b22234",mapR:"#b22234",bell:"#d3d8e0",bellHi:"#ffffff"}},
+ rs:{room:{wall:"#3d1010","wall-lo":"#320c0c",wain:"#241818","wain-lo":"#1a1010","wain-top":"#3a2424",desk:"#7a1414","desk-hi":"#921c1c","desk-lo":"#520c0c","desk-top":"#a82424",door:"#2a1a1a","door-lo":"#1e1212",frame:"#c9a227"},
+     it:{mBody:"#2a1a1a",mTrim:"#c8102e",tel:"#c8102e",lib:"#c8102e",libBand:"#1b1b1b",ribbon:"#c8102e",seal:"#c8102e",mapR:"#c8102e",bell:"#d8a442",bellHi:"#ffe9a8"}},
+ fr:{room:{wall:"#1e3366","wall-lo":"#182a55",wain:"#e2ddd2","wain-lo":"#cfc8ba","wain-top":"#f0ece4",desk:"#7a2622","desk-hi":"#922e2a","desk-lo":"#521a17","desk-top":"#a83a34",door:"#e8e3d8","door-lo":"#d0cabd",frame:"#1e3366"},
+     it:{mBody:"#0055a4",mTrim:"#ef4135",tel:"#0055a4",lib:"#0055a4",libBand:"#ef4135",ribbon:"#0055a4",seal:"#ef4135",mapR:"#ef4135",bell:"#d3d8e0",bellHi:"#ffffff"}}
+};
+const fullName = E => NAMES[E.id].join(" ");
+const lastName = E => NAMES[E.id][1];
+function introText(E){ return E.intro.replace(/^(Señor|Camarada),/, (m,t)=>`${t} ${lastName(E)},`); }
+const DOCNAME = {tel:"el telegrama",map:"el mapa",lib:"la libreta",tra:"los tratados"};
+const DOCBTN = {tel:"Releer el telegrama",map:"Ver el mapa",lib:"Abrir la libreta",tra:"Abrir los tratados"};
+const ROMAN = ["I","II","III","IV","V"];
+
+/* ===================== Audio: marcha chiptune + efectos ===================== */
+let AC=null, MASTER=null, MUSG=null, SFXG=null, NOISE=null, SEQ=null;
+function audio(){
+  if(AC) return AC;
+  try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    MASTER = AC.createGain(); MASTER.gain.value=.8; MASTER.connect(AC.destination);
+    MUSG = AC.createGain(); MUSG.gain.value = S.music ? .55 : 0; MUSG.connect(MASTER);
+    SFXG = AC.createGain(); SFXG.gain.value = S.sfx ? 1 : 0; SFXG.connect(MASTER);
+    const len = AC.sampleRate*.5; NOISE = AC.createBuffer(1,len,AC.sampleRate); const d=NOISE.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  }catch(e){ AC=null; }
+  return AC;
+}
+const mf = m => 440*Math.pow(2,(m-69)/12);
+function note(f,t,d,type,vol,dest){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+d*.7); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(dest); o.start(t); o.stop(t+d+.03); }
+function noiseHit(t,d,vol,freq,dest){ const s=AC.createBufferSource(); s.buffer=NOISE; const bp=AC.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=freq; const g=AC.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(bp); bp.connect(g); g.connect(dest); s.start(t); s.stop(t+d+.02); }
+function kick(t){ const o=AC.createOscillator(), g=AC.createGain(); o.type="sine"; o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(45,t+.12); g.gain.setValueAtTime(.35,t); g.gain.exponentialRampToValueAtTime(.0001,t+.16); o.connect(g); g.connect(MUSG); o.start(t); o.stop(t+.18); }
+// Marcha original en do menor (16 compases de 16 pasos = 2 vueltas de 8 compases)
+const MEL_SRC = [[67,2],[67,1],[67,1],[72,4],[74,2],[75,2],[74,4], [72,2],[70,2],[68,4],[67,6],[0,2],
+ [68,2],[68,1],[68,1],[77,4],[75,2],[74,2],[72,4], [74,2],[75,2],[74,4],[67,8],
+ [67,2],[67,1],[67,1],[72,4],[74,2],[75,2],[79,4], [77,2],[75,2],[74,4],[72,4],[71,4],
+ [72,2],[74,2],[75,2],[77,2],[79,4],[80,4], [79,2],[77,2],[74,4],[72,8]];
+const MEL = []; (()=>{ let s=0; MEL_SRC.forEach(([m,l])=>{ MEL[s]={m,l}; s+=l; }); })();
+const BASS = [48,48,53,55,48,55,48,55];
+function step(i,t){
+  const STEP = 60/108/4, bar = Math.floor(i/16), b = i%16;
+  const n = MEL[i]; if(n && n.m) { note(mf(n.m),t,n.l*STEP*.92,"square",.07,MUSG); note(mf(n.m-12),t,n.l*STEP*.9,"square",.025,MUSG); }
+  if(b%4===0){ const r=BASS[bar%8]+((b/4)%2?7:0); note(mf(r-12),t,STEP*3.6,"triangle",.22,MUSG); }
+  if(b===0||b===8) kick(t);
+  if(b===4||b===12) noiseHit(t,.12,.22,1800,MUSG);
+  if(bar%2===1 && b>=13) noiseHit(t,.05,.12,2200,MUSG);
+  if(b%2===1) noiseHit(t,.02,.035,7000,MUSG);
+}
+function startMusic(){
+  if(!audio() || SEQ) return;
+  if(AC.state==="suspended") AC.resume();
+  const STEP=60/108/4; let i=0, next=AC.currentTime+.08;
+  SEQ = setInterval(()=>{ while(next < AC.currentTime+.15){ step(i,next); next+=STEP; i=(i+1)%128; } }, 30);
+}
+function setMix(){ if(!AC) return; MUSG.gain.setTargetAtTime(S.music?.55:0,AC.currentTime,.05); SFXG.gain.setTargetAtTime(S.sfx?1:0,AC.currentTime,.05); }
+const SFX = {
+  t(){ return audio() ? AC.currentTime : null; },
+  click(){ const t=this.t(); if(t==null) return; note(880,t,.04,"square",.05,SFXG); },
+  paper(){ const t=this.t(); if(t==null) return; noiseHit(t,.09,.25,3200,SFXG); noiseHit(t+.06,.07,.18,2600,SFXG); },
+  print(){ const t=this.t(); if(t==null) return; for(let k=0;k<16;k++){ noiseHit(t+k*.11,.03,.3,4200,SFXG); if(k%4===0) note(1400,t+k*.11,.03,"square",.04,SFXG); } note(1200,t+1.8,.18,"sine",.12,SFXG); },
+  bell(){ const t=this.t(); if(t==null) return; note(2093,t,.9,"sine",.18,SFXG); note(4186,t,.5,"sine",.05,SFXG); },
+  stamp(){ const t=this.t(); if(t==null) return; note(90,t,.14,"square",.22,SFXG); noiseHit(t,.1,.35,500,SFXG); },
+  bad(){ const t=this.t(); if(t==null) return; note(196,t,.16,"sawtooth",.1,SFXG); note(147,t+.13,.28,"sawtooth",.1,SFXG); },
+  ok(){ const t=this.t(); if(t==null) return; [523,659,784].forEach((f,i)=>note(f,t+i*.09,.14,"square",.07,SFXG)); },
+  door(){ const t=this.t(); if(t==null) return; note(220,t,.12,"triangle",.12,SFXG); note(165,t+.1,.16,"triangle",.1,SFXG); },
+  win(){ const t=this.t(); if(t==null) return; [392,523,659,784,1046].forEach((f,i)=>note(f,t+i*.12,.2,"square",.07,SFXG)); }
+};
+
+/* ===================== Estado ===================== */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+let S;
+function fresh(){ return {screen:"start", e:0, music:true, sfx:true, names:false, log:[]}; }
+const once = {cons:false, slip:false, drop:false};
+let timers = [];
+function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+
+function enter(i){
+  clearTimers();
+  const E = EXP[i];
+  Object.assign(S,{screen:"play", e:i, stage:"intro", open:"intro", seen:{}, onDesk:{tel:false}, hl:null,
+    xd:[], xr:[], od:shuffle([0,1,2]), or:shuffle([0,1,2]), stamped:null, jefeNote:null, cons:null, door:false});
+  S.log[i] = {d:0, r:0};
+  applyTheme(E);
+  render(true);
+}
+function beginExp(){
+  const E = EXP[S.e];
+  SFX.click(); S.open=null; S.stage="arrive";
+  render();
+  SFX.print();
+  later(()=>{ S.stage="brief"; S.onDesk.tel=true; S.hl="tel"; once.drop=true; consIn(introText(E),"normal",[{l:"Entendido",a:"bye"}]); }, 1900);
+}
+function consIn(text, mood, acts){
+  const wasIn = S.cons && S.cons.on;
+  S.cons = {on:true, text, mood:mood||"normal", acts:acts||[]};
+  S.door = true;
+  if(!wasIn){ once.cons = true; SFX.door(); }
+  render();
+}
+function consOut(){
+  const el = document.querySelector(".cons");
+  if(el) el.classList.add("leave");
+  const b = document.querySelector(".bubble"); if(b) b.style.opacity=".0";
+  later(()=>{ S.cons=null; S.door=false; render(); }, 280);
+}
+function act(a){
+  SFX.click();
+  if(a==="bye") return consOut();
+  if(a==="memo"){ S.open="memo"; return render(); }
+  if(a==="jefe"){ consOut(); later(()=>{ S.open="jefe"; render(); },300); return; }
+  if(a.startsWith("doc:")) return openDoc(a.slice(4));
+}
+function openDoc(k){
+  if(S.stage==="arrive"||S.stage==="intro") return;
+  if(k==="tel" && !S.onDesk.tel) return;
+  S.open=k; S.seen[k]=true; if(S.hl===k) S.hl=null;
+  SFX.paper(); render();
+}
+function closeDoc(){ if(!S.open || S.open==="arch" || S.open==="intro") return; S.open=null; SFX.paper(); render(); }
+function ring(){
+  if(S.stage==="arrive"||S.stage==="intro") return;
+  SFX.bell();
+  const E = EXP[S.e];
+  if(S.stage==="brief"){
+    if(!S.seen.tel){ S.hl="tel"; return consIn("Señor, primero lea el telegrama. Está ahí, sobre el escritorio.","normal",[{l:"Entendido",a:"bye"}]); }
+    S.stage="decide";
+    consIn("¿Qué decidimos, señor? Le dejé el memorándum.","normal",[{l:"Ver el memorándum",a:"memo"}]);
+    later(()=>{ S.open="memo"; render(); }, 500);
+    return;
+  }
+  if(S.stage==="decide"){ S.open="memo"; if(!S.cons) consIn("¿Qué decidimos, señor?","normal",[{l:"Ver el memorándum",a:"memo"}]); else render(); return; }
+  if(S.stage==="why"){ S.open="jefe"; render(); return; }
+  if(S.stage==="result"){ S.open="arch"; render(); }
+}
+function pick(i){
+  const E = EXP[S.e], o = E.opts[i];
+  if(S.stamped) return;
+  if(o.ok){
+    S.stamped="ok"; SFX.stamp(); render();
+    later(()=>{ SFX.ok(); S.open=null; S.stage="why"; S.stamped=null; consIn(E.okLine,"normal",[{l:`Ir con ${E.jefe.replace(/^(Su|El|La) /,"").replace(/^Majestad el /,"")}`,a:"jefe"}]); }, 1100);
+  } else {
+    S.xd.push(i); S.log[S.e].d++; S.stamped="bad"; SFX.stamp(); render();
+    later(()=>{ SFX.bad(); S.stamped=null; S.open=null; S.hl=o.doc;
+      consIn(o.c,"alarma",[{l:DOCBTN[o.doc],a:"doc:"+o.doc},{l:"Volver a decidir",a:"memo"}]); }, 650);
+  }
+}
+function why(i){
+  const E = EXP[S.e], r = E.reasons[i];
+  if(r.ok){
+    SFX.ok(); S.jefeNote={good:true, text:"Bien. Proceda, ministro."}; S.hl=null; render();
+    later(()=>{ S.stage="result"; S.open="arch"; S.jefeNote=null; SFX.paper(); render(); }, 1300);
+  } else {
+    SFX.bad(); S.xr.push(i); S.log[S.e].r++; S.hl=r.doc;
+    S.jefeNote={good:false, text:r.c, doc:r.doc}; render();
+  }
+}
+function nextExp(){ SFX.click(); S.open=null; if(S.e < EXP.length-1) enter(S.e+1); else { clearTimers(); S.screen="end"; SFX.win(); render(true); } }
+
+/* ===================== Vistas ===================== */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function mk(s){ return esc(s).replace(/\*([^*]+)\*/g,"<mark>$1</mark>"); }
+
+function wallView(E){
+  const C = S.cons;
+  const consHTML = C ? `<div class="cons ${once.cons?"enter":""}">${consejero(C.mood)}</div>` : "";
+  const bubble = C ? `<div class="bubble ${C.mood==="alarma"?"alarm":""} ${once.cons?"pop":""}" role="status">
+      <div class="who">Su consejero</div><div class="say">${esc(C.text)}</div>
+      ${C.acts.length?`<div class="acts">${C.acts.map((x,i)=>`<button class="btn ${i?"ghost":""}" data-act="${x.a}">${esc(x.l)}</button>`).join("")}</div>`:""}
+    </div>` : `<p class="idle">${S.stage==="intro" ? "" : S.stage==="arrive" ? "El telégrafo está imprimiendo..." : S.stage==="why" ? `Toca la campanilla para volver con ${esc(E.jefe.toLowerCase())}.` : S.stage==="decide" ? "Toca la campanilla para volver al memorándum." : S.stage==="result" ? "Toca la campanilla para ver el archivo." : "Revisa el escritorio. Toca la campanilla cuando quieras decidir."}</p>`;
+  return `<section class="wall">
+    <div class="wleft">
+      <div class="wtop">
+        <div class="plaque"><div class="k">Expediente ${S.e+1} de ${EXP.length} · ${esc(fullName(E))}</div><div class="t">${esc(E.lugar)}, ${esc(E.pais)}</div><div class="r">${esc(E.fecha)} · ${esc(E.rol)}</div></div>
+        <div class="banner" aria-label="Bandera de ${esc(E.pais)}"><div class="rod"></div><div class="cloth">${flag(E.flag)}</div></div>
+        <div class="portrait"><div class="pic">${jefeSVG(E.attr)}</div><div class="cap">${esc(E.cargoJefe)}</div></div>
+        <div class="audio"><button class="tog" id="mus" aria-pressed="${S.music}">Música</button><button class="tog" id="fx" aria-pressed="${S.sfx}">Efectos</button></div>
+      </div>
+      ${bubble}
+    </div>
+    <div class="door ${S.door?"open":""}"><div class="inside"></div><div class="leaf"></div>${consHTML}<div class="frame"></div></div>
+  </section>`;
+}
+
+function deskView(){
+  const ob = (k, label, extra="", dis=false) => `<button class="obj ${S.hl===k?"hl":""} ${extra}" data-obj="${k}" ${dis?"disabled":""} aria-label="${esc(label)}">
+     ${S.hl===k?'<span class="dot" aria-hidden="true">!</span>':""}<span class="spr">${SPRITES[k]}</span><span class="lab">${esc(label)}</span></button>`;
+  const machine = `<button class="obj machine ${S.stage==="arrive"?"printing":""}" data-obj="machine" aria-label="Telégrafo">
+     <span class="spr">${SPRITES.machine}</span>${S.stage==="arrive"?'<span class="slip"></span>':""}<span class="lab">Telégrafo</span></button>`;
+  const tel = S.onDesk.tel ? ob("tel","Telegrama", once.drop?"drop":"") : "";
+  const hint = S.stage==="arrive" ? "Llega un telegrama..." : S.stage==="brief" && !S.seen.tel ? "Pincha el telegrama para leerlo." : "";
+  return `<section class="desk">
+    <div class="objs">${machine}${tel}${ob("lib","Libreta")}${ob("tra","Tratados")}${ob("map","Mapa")}${ob("bell","Campanilla","", S.stage==="arrive"||S.stage==="intro")}</div>
+    ${hint?`<p class="deskhint">${hint}</p>`:""}
+  </section>`;
+}
+
+function sheetTel(E){
+  const strips = E.tel.body.split(/(?<=\.)\s+/).map(s=>`<div class="strip">${esc(s)}</div>`).join("");
+  return `<div class="sheet doc-tel"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="head"><b>TELEGRAMA</b><span>Servicio telegráfico · Urgente</span></div>
+    <div class="fields"><div class="f"><small>De</small><div>${esc(E.tel.de)}</div></div><div class="f"><small>Fecha</small><div>${esc(E.tel.fecha)}</div></div><div class="f"><small>Para</small><div>${esc(fullName(E))}, ${esc(E.rol)}</div></div></div>
+    <div class="body">${strips}<div class="strip">FIN</div></div>
+    <span class="rec">RECIBIDO</span></div>`;
+}
+function sheetLib(E){
+  return `<div class="sheet doc-lib"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="tt">Informe de inteligencia<small>Situación interna · ${esc(E.pais)}</small></div>
+    <ul>${E.lib.map(x=>`<li>${mk(x)}</li>`).join("")}</ul>
+    <div class="sign">— su consejero</div></div>`;
+}
+function sheetTra(E){
+  const arts = E.tra.map((x,i)=>{ const k=x.indexOf(":"); const tt = k>0? x.slice(0,k) : "Nota"; let tx = k>0? x.slice(k+1).trim() : x; tx = tx.charAt(0).toUpperCase()+tx.slice(1);
+    return `<div class="art"><span class="n">Art. ${ROMAN[i]}</span><div><b>${esc(tt)}</b><p>${mk(tx)}</p></div></div>`; }).join("");
+  return `<div class="sheet doc-tra"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="crest">Ministerio de Relaciones Exteriores · ${esc(E.pais)}</div>
+    <h2>Carpeta de tratados y compromisos</h2><div class="rule"></div>
+    ${arts}
+    <div class="foot"><div class="firma">Firmado y sellado<small>Archivo diplomático</small></div><div class="seal" aria-hidden="true">${esc(E.pais[0])}</div></div></div>`;
+}
+function sheetMap(E){
+  return `<div class="sheet doc-map"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="tt">Europa, fronteras de 1914<small>Mapa del despacho</small></div>
+    <div class="mapbox"><canvas id="mapcv" aria-label="Mapa de Europa en 1914"></canvas>${mapOverlay(E.map,S.names)}</div>
+    <div class="mapctl"><div class="legend"><span><i style="border-color:#2f6a24"></i>Aliados o apoyo</span><span><i style="border-color:#b8352a;border-top-style:dashed"></i>Tensión o guerra</span><span><i style="border-color:#b8352a"></i>Invasión</span><span><i style="border-color:#2f4f8a;border-top-style:dotted"></i>Garantía de neutralidad</span></div>
+      <button class="btn ghost" id="names">${S.names?"Ocultar nombres":"Mostrar nombres"}</button></div>
+    <p class="cap">${esc(E.map.cap)}</p></div>`;
+}
+function sheetMemo(E){
+  const opts = S.od.map((i,n)=>{ const x=S.xd.includes(i); return `<button class="opt ${x?"x2":""}" data-d="${i}" ${x||S.stamped?"disabled":""}><span class="box">${x?"✕":""}</span><span>${esc(E.opts[i].t)}</span></button>`; }).join("");
+  const stamp = S.stamped==="ok" ? `<span class="bigstamp ok">APROBADO</span>` : S.stamped==="bad" ? `<span class="bigstamp">OBJETADO</span>` : "";
+  return `<div class="sheet doc-memo"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="mh"><b>MEMORÁNDUM</b><span class="urg">URGENTE</span></div>
+    <div class="meta"><span>Para: ${esc(fullName(E))}, ${esc(E.rol)}</span><span>De: Su consejero</span><span>Asunto: decisión de ${esc(E.pais)}, ${esc(E.fecha.toLowerCase())}</span></div>
+    <p class="q">${esc(E.q)}</p><div class="opts">${opts}</div>${stamp}</div>`;
+}
+function sheetJefe(E){
+  const opts = S.or.map((i,n)=>{ const x=S.xr.includes(i); const ok=S.jefeNote&&S.jefeNote.good&&E.reasons[i].ok; return `<button class="opt ${x?"x2":""} ${ok?"ok":""}" data-r="${i}" ${x||(S.jefeNote&&S.jefeNote.good)?"disabled":""}><span class="box">${x?"✕":ok?"✓":""}</span><span>${esc(E.reasons[i].t)}</span></button>`; }).join("");
+  const N = S.jefeNote;
+  const note = N ? `<div class="note ${N.good?"good":""}"><p>${esc(N.text)}</p>${!N.good?`<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="doc:${N.doc}">${DOCBTN[N.doc]}</button></div>`:""}</div>` : "";
+  return `<div class="sheet doc-jefe"><button class="x" data-close aria-label="Cerrar">X</button>
+    <div class="top"><div class="ph">${jefeSVG(E.attr)}<small>Retrato oficial</small></div>
+      <div class="fld"><span>Cargo</span><div>${esc(E.cargoJefe)}</div><span>País</span><div>${esc(E.pais)}</div><span>Fecha</span><div>${esc(E.fecha)}</div><span>Asunto</span><div>${esc(E.tag)}</div></div></div>
+    <div class="speech">«${esc(E.whyQ)}»</div>
+    <div class="opts">${opts}</div>${note}</div>`;
+}
+function sheetArch(E){
+  const chosen = E.opts.find(o=>o.ok).t, reason = E.reasons.find(r=>r.ok).t;
+  const tiles = EXP.map((x,i)=>`<span class="tile ${i<=S.e?"down":""}"></span>`).join("");
+  return `<div class="sheet doc-arch"><span class="tab">ARCHIVO HISTÓRICO</span>
+    <h2>Lo que realmente pasó</h2>
+    <div class="dec"><div><b>Decisión de ${esc(E.pais)}</b>${esc(chosen)}</div><div><b>Motivo</b>${esc(reason)}</div></div>
+    <ul class="tl">${E.paso.map(([d,t])=>`<li><span class="d">${esc(d)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+    <div class="nextline"><div class="tiles" aria-hidden="true">${tiles}</div><p>${esc(E.next)}</p><button class="btn" id="nextbtn">${S.e<EXP.length-1?"Siguiente expediente":"Ver la cadena completa"}</button></div></div>`;
+}
+function introView(E){
+  return `<div class="intro-ov" role="dialog" aria-modal="true" aria-label="Inicio del expediente"><div class="intro">
+    <span class="k">Expediente ${S.e+1} de ${EXP.length}</span>
+    <div class="fl">${flag(E.flag)}</div>
+    <h1>Eres ${esc(fullName(E))}</h1>
+    <div class="frm">${jefeSVG("ministro")}</div>
+    <div class="cargo">${esc(E.rol)} de ${esc(E.pais)}</div>
+    <div class="place">${esc(E.lugar)}, ${esc(E.pais)} · ${esc(E.fecha)}</div>
+    <div class="boss">Respondes ante: ${esc(E.jefe)}</div>
+    <button class="btn" id="begin">Comenzar</button>
+  </div></div>`;
+}
+function overlayView(E){
+  if(!S.open) return "";
+  if(S.open==="intro") return introView(E);
+  const m = {tel:sheetTel, lib:sheetLib, tra:sheetTra, map:sheetMap, memo:sheetMemo, jefe:sheetJefe, arch:sheetArch}[S.open];
+  return `<div class="overlay" id="overlay" role="dialog" aria-modal="true">${m(E)}</div>`;
+}
+
+function startView(){
+  return `<section class="cover">
+    <div class="flags">${EXP.map(e=>flag(e.flag)).join("")}</div>
+    <h1>Despacho<br>1914</h1>
+    <p class="sub">Ocho despachos. Ocho países. De Sarajevo, Bosnia, a Versalles, Francia.</p>
+    <ol>
+      <li>En cada expediente eres un personaje distinto: el encargado de relaciones exteriores de un país. El telégrafo de tu escritorio imprime un mensaje urgente.</li>
+      <li>Revisa el escritorio: el telegrama, la libreta de inteligencia, los tratados y el mapa. Ciérralos con la X; quedan sobre la mesa.</li>
+      <li>Cuando estés listo, toca la campanilla. Tu consejero te trae la decisión. Si lo que eliges no tiene sentido para ese país, te lo va a decir hasta que llegues a lo que ese país realmente hizo.</li>
+      <li>Después, el jefe de ese país te va a pedir que le expliques por qué.</li>
+    </ol>
+    <p style="color:var(--muted)">No se trata de cambiar la historia, sino de entender por qué cada país hizo lo que hizo y cómo una decisión empujó a la siguiente. Tu consejero, por alguna razón, trabaja en los ocho gobiernos.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" id="go">Entrar al despacho</button></div>
+  </section>`;
+}
+function endView(){
+  const firstD = S.log.filter(l=>l&&l.d===0).length, firstR = S.log.filter(l=>l&&l.r===0).length;
+  const clean = EXP.filter((e,i)=>S.log[i]&&S.log[i].d===0&&S.log[i].r===0);
+  const messy = EXP.map((e,i)=>({e,n:(S.log[i]?S.log[i].d+S.log[i].r:0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const solid = clean.length===EXP.length ? "la cadena completa, de Sarajevo, Bosnia, a Versalles, Francia" : clean.length ? clean.slice(0,3).map(e=>e.concepto).join("; ") : "todavía ningún expediente salió limpio al primer intento; la cadena se armó con ayuda del consejero";
+  const retomar = messy.length ? messy.slice(0,2).map(x=>x.e.concepto).join("; ") : "nada pendiente en esta cadena. La próxima vez, contarla completa en voz alta sin mirar la pantalla";
+  const doms = EXP.map((e,i)=>`<div class="dom" style="animation-delay:${.6+i*.38}s">${flag(e.flag)}<span class="n">${i+1}</span></div>`).join("");
+  const chain = EXP.map(e=>`<li>${flag(e.flag)}<span class="t"><b>${esc(e.pais)}:</b> ${esc(e.tag)}</span><span class="e">${esc(e.fecha)}</span></li>`).join("");
+  return `<section class="cover">
+    <span class="disp" style="color:var(--muted);font-size:14px;letter-spacing:.14em;text-transform:uppercase">Fin de la cadena</span>
+    <h1 style="font-size:clamp(32px,7vw,56px)">El efecto dominó</h1>
+    <p class="sub">Cada decisión empujó a la siguiente.</p>
+    <div class="dominos"><div class="drow">${doms}</div></div>
+    <ol class="chain">${chain}</ol>
+    <div class="stats"><div class="stat"><div class="k">DECISIONES AL PRIMER INTENTO</div><div class="v">${firstD}/8</div></div><div class="stat"><div class="k">MOTIVOS AL PRIMER INTENTO</div><div class="v">${firstR}/8</div></div></div>
+    <div class="close"><p><b>Quedó sólido:</b> ${esc(solid)}.</p><p class="r"><b>Conviene retomar:</b> ${esc(retomar)}.</p></div>
+    <div><button class="btn ghost" id="again">Jugar de nuevo</button></div>
+  </section>`;
+}
+
+function render(top){
+  const app = document.getElementById("app"), ov = document.getElementById("ov");
+  if(S.screen==="play"){
+    const E = EXP[S.e];
+    app.innerHTML = wallView(E) + deskView() + `<p class="foot">Basado en la guía "Imperialismo siglo XIX y I Guerra Mundial" · 1° Medio · Fronteras de 1914: proyecto historical-basemaps (A. Ourednik)</p>`;
+    ov.innerHTML = overlayView(E);
+    const cv = document.getElementById("mapcv"); if(cv) drawMap(cv, E.map);
+  } else {
+    clearTheme();
+    app.innerHTML = (S.screen==="start" ? startView() : endView());
+    ov.innerHTML = "";
+  }
+  once.cons=false; once.drop=false;
+  document.body.style.overflow = S.open ? "hidden" : "";
+  if(top) window.scrollTo({top:0});
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, .overlay"); if(!t) return;
+  if(t.classList.contains("overlay")){ if(e.target===t) closeDoc(); return; }
+  if(t.id==="go"){ startMusic(); SFX.click(); S.log=[]; enter(0); return; }
+  if(t.id==="again"){ SFX.click(); S.log=[]; enter(0); return; }
+  if(t.id==="mus"){ S.music=!S.music; startMusic(); setMix(); render(); return; }
+  if(t.id==="fx"){ S.sfx=!S.sfx; audio(); setMix(); SFX.click(); render(); return; }
+  if(t.id==="names"){ S.names=!S.names; SFX.click(); render(); return; }
+  if(t.id==="nextbtn"){ nextExp(); return; }
+  if(t.id==="begin"){ beginExp(); return; }
+  if(t.hasAttribute("data-close")){ closeDoc(); return; }
+  if(t.dataset.act){ act(t.dataset.act); return; }
+  if(t.dataset.d!==undefined){ pick(+t.dataset.d); return; }
+  if(t.dataset.r!==undefined){ why(+t.dataset.r); return; }
+  if(t.dataset.obj){
+    const k=t.dataset.obj;
+    if(k==="bell") return ring();
+    if(k==="machine"){ if(S.onDesk.tel) openDoc("tel"); return; }
+    openDoc(k);
+  }
+});
+document.addEventListener("keydown", e => { if(e.key==="Escape" && S && S.open) closeDoc(); });
+
+function start(data){ makeSprites(); S = (data && data.S) ? data.S : fresh(); if(S.screen==="play"){ if(S.stage==="arrive"){ S.stage="brief"; S.onDesk.tel=true; } applyTheme(EXP[S.e]); } render(); }
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

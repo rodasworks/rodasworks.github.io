@@ -99,7 +99,7 @@ const banda = (c, i) => {
             <span class="tarjeta-img" aria-hidden="true">${
               p.categoria === "editorial"
                 ? `<span class="libro-cuerpo"><span class="libro-pagina"><span>Ver más</span></span><span class="libro-tapa"><span class="libro-tapa-frente"><span>Imagen pendiente</span></span><span class="libro-tapa-dorso"></span></span></span>`
-                : `<span class="tarjeta-img-fondo"><span>Imagen pendiente</span></span>${p.categoria === "audiovisual" ? '<span class="play"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : ""}`
+                : `${p.portada ? `<span class="tarjeta-img-fondo con-foto"><img src="assets/proyectos/${p.slug}/${p.portada.src}" alt="" width="${p.portada.ancho}" height="${p.portada.alto}" loading="lazy" decoding="async"></span>` : `<span class="tarjeta-img-fondo"><span>Imagen pendiente</span></span>`}${p.categoria === "audiovisual" ? '<span class="play"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : ""}`
             }</span>
             <span class="tarjeta-nombre" style="view-transition-name:t-${p.slug}">${esc(p.nombre)}</span>
             <span class="tarjeta-resumen">${plano(p.resumen) ? esc(p.resumen) : `Cliente: ${esc(plano(p.cliente) || "por completar")}`}</span>
@@ -197,13 +197,67 @@ ${pie}
 const pagina = (p, i) => {
   const sig = proyectos[(i + 1) % proyectos.length];
   const raiz = "../../";
+  const carpeta = `${raiz}assets/proyectos/${p.slug}/`;
+  // Pares de imágenes "media": el marco toma la proporción de la más alta, para que queden parejas
+  const proporcion = (img, k, lista) => {
+    if (img.formato !== "media" || !img.src) return "";
+    const par = k % 2 === 0 ? lista[k + 1] : lista[k - 1];
+    const alta = Math.max(img.alto / img.ancho, par?.formato === "media" && par.src ? par.alto / par.ancho : 0);
+    return ` style="aspect-ratio:${(1 / alta).toFixed(4)}"`;
+  };
+  const medias = p.imagenes.filter((i) => i.formato === "media");
   const galeria = p.imagenes
-    .map(
-      (img) => `<figure class="placeholder ${img.formato}">
+    .map((img) =>
+      img.src
+        ? `<figure class="foto ${img.formato}">
+        <span class="foto-marco"${proporcion(img, medias.indexOf(img), medias)}><img src="${carpeta}${img.src}" alt="${esc(img.alt ?? "")}" width="${img.ancho}" height="${img.alto}" loading="lazy" decoding="async"></span>
+        ${img.pie ? `<figcaption>${esc(img.pie)}</figcaption>` : ""}
+      </figure>`
+        : `<figure class="placeholder ${img.formato}">
         <span>Imagen pendiente: ${esc(img.texto)}</span>
       </figure>`
     )
     .join("\n      ");
+  const portada = p.portada
+    ? `<figure class="caso-portada"><img src="${carpeta}${p.portada.src}" alt="${esc(p.portada.alt ?? "")}" width="${p.portada.ancho}" height="${p.portada.alto}" fetchpriority="high" decoding="async"></figure>`
+    : "";
+  const enlaces = p.enlaces?.length
+    ? `<p class="caso-enlaces">${p.enlaces
+        .map((e, k) => `<a class="boton${k ? " boton-secundario" : ""}" href="${raiz}${e.href}">${esc(e.texto)}</a>`)
+        .join("")}</p>`
+    : "";
+  const cuerpo = p.secciones
+    ? p.secciones
+        .map(
+          (sec, k) => `<section class="bloque" aria-labelledby="s${k}-titulo">
+      <h2 id="s${k}-titulo">${esc(sec.titulo)}</h2>
+      <div class="bloque-texto">
+        ${(sec.parrafos ?? []).map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
+        ${sec.lista ? `<ul>\n          ${sec.lista.map((t) => `<li>${esc(t)}</li>`).join("\n          ")}\n        </ul>` : ""}
+      </div>
+    </section>`
+        )
+        .join("\n    ")
+    : `<section class="bloque" aria-labelledby="e-titulo">
+      <h2 id="e-titulo">El encargo</h2>
+      <p>${txt(p.encargo)}</p>
+    </section>
+    <section class="bloque" aria-labelledby="h-titulo">
+      <h2 id="h-titulo">Qué hice</h2>
+      <ul>
+        ${p.hice.map((h) => `<li>${txt(h)}</li>`).join("\n        ")}
+      </ul>
+    </section>`;
+  const ficha = [
+    ["Cliente", p.cliente],
+    p.paraQuien && ["Para quién", p.paraQuien],
+    ["Año", p.anio],
+    ["Mi rol", p.rol],
+    p.comoSeHizo && ["Cómo se hizo", p.comoSeHizo],
+  ]
+    .filter(Boolean)
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${txt(v)}</dd></div>`)
+    .join("\n    ");
   const numeros = p.numeros.length
     ? `<section class="bloque numeros" aria-labelledby="n-titulo">
       <h2 id="n-titulo">En números</h2>
@@ -227,26 +281,17 @@ ${cabeceraSitio(raiz)}
     <p class="caso-categoria"><a href="${raiz}#${p.categoria}">${esc(nombreCategoria(p.categoria))}</a></p>
     <h1 style="view-transition-name:t-${p.slug}">${esc(p.nombre)}</h1>
     <p class="caso-resumen">${txt(p.resumen)}</p>
+    ${enlaces}
   </header>
+  ${portada}
 
   <dl class="ficha">
-    <div><dt>Cliente</dt><dd>${txt(p.cliente)}</dd></div>
-    <div><dt>Año</dt><dd>${txt(p.anio)}</dd></div>
-    <div><dt>Mi rol</dt><dd>${txt(p.rol)}</dd></div>
+    ${ficha}
     <div><dt>Categoría</dt><dd>${esc(nombreCategoria(p.categoria))}</dd></div>
   </dl>
 
   <div class="caso-cuerpo">
-    <section class="bloque" aria-labelledby="e-titulo">
-      <h2 id="e-titulo">El encargo</h2>
-      <p>${txt(p.encargo)}</p>
-    </section>
-    <section class="bloque" aria-labelledby="h-titulo">
-      <h2 id="h-titulo">Qué hice</h2>
-      <ul>
-        ${p.hice.map((h) => `<li>${txt(h)}</li>`).join("\n        ")}
-      </ul>
-    </section>
+    ${cuerpo}
     ${numeros}
   </div>
 

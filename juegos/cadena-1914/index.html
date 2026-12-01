@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadena de 1914</title>
+<meta name="description" content="Quiz de causa y efecto sobre Imperialismo y Primera Guerra Mundial, en dos rondas.">
+<meta name="author" content="Patricio Rodas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=VT323&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Layout: una columna tipo despacho militar de 16 bits sobre un mapa cuadriculado de trinchera; una sola apariencia oscura, elegida a propósito. */
+:root{
+  color-scheme: dark;
+  --bg:#161912; --grid:rgba(214,184,90,.05); --panel:#20241b; --panel2:#2a2f23; --line:#3e4534;
+  --ink:#ece6d0; --muted:#a4a58d; --khaki:#d6b85a; --khaki-ink:#1b1a10;
+  --ok:#8fbf6f; --ok-bg:#24301d; --bad:#de7454; --bad-bg:#35211a; --hint:#86b4c4; --hint-bg:#1d2b30;
+  --display:"Silkscreen", "Courier New", monospace;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --num:"VT323", "Courier New", monospace;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{
+  font-family:var(--body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 48px;
+}
+#app{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,.label,.btn,.badge{font-family:var(--display)}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.05;margin:0;color:var(--khaki);letter-spacing:.02em;text-wrap:balance}
+h2{font-size:18px;margin:0;color:var(--khaki);letter-spacing:.04em;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)}
+.label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--panel);box-shadow:0 0 0 2px var(--line),6px 6px 0 0 #0b0d08;padding:20px;display:flex;flex-direction:column;gap:14px}
+.stamp{display:inline-block;align-self:flex-start;font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--bad);border:2px solid var(--bad);padding:4px 8px;transform:rotate(-2deg)}
+.rules{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.rules li span:first-child{font-family:var(--num);font-size:24px;line-height:1;color:var(--khaki)}
+
+.btn{appearance:none;border:0;cursor:pointer;font-size:13px;letter-spacing:.06em;padding:14px 18px;background:var(--khaki);color:var(--khaki-ink);box-shadow:0 0 0 2px var(--khaki-ink),4px 4px 0 0 #0b0d08;align-self:flex-start;text-transform:uppercase}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 2px var(--khaki-ink),2px 2px 0 0 #0b0d08}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 0 0 2px var(--line),4px 4px 0 0 #0b0d08}
+.btn.hintbtn{background:var(--hint-bg);color:var(--hint);box-shadow:0 0 0 2px var(--hint),4px 4px 0 0 #0b0d08}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--hint);outline-offset:3px}
+
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px}
+.hud .count{font-family:var(--num);font-size:28px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:10px;letter-spacing:.1em;padding:5px 8px;background:var(--panel2);box-shadow:0 0 0 2px var(--line);color:var(--muted);text-transform:uppercase}
+.badge.F{color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.badge.M{color:var(--khaki);box-shadow:0 0 0 2px var(--khaki)}
+.badge.D{color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.badge.rep{color:var(--hint);box-shadow:0 0 0 2px var(--hint)}
+
+.track{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+.cell{height:12px;background:var(--line)}
+.cell.cur{background:var(--khaki)}
+.cell.ok{background:var(--ok)}
+.cell.bad{background:var(--bad)}
+.cell.rec{background:linear-gradient(90deg,var(--bad) 50%,var(--ok) 50%)}
+
+.q{font-size:20px;line-height:1.45;font-weight:700;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--panel2);border:0;cursor:pointer;padding:12px 14px;box-shadow:0 0 0 2px var(--line);display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.opt .k{font-family:var(--num);font-size:24px;line-height:1;color:var(--khaki);padding-top:1px}
+.opt:hover:not([disabled]){box-shadow:0 0 0 2px var(--khaki)}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.45}
+.opt.ok{background:var(--ok-bg);box-shadow:0 0 0 2px var(--ok)}
+.opt.ok .k{color:var(--ok)}
+.opt.bad{background:var(--bad-bg);box-shadow:0 0 0 2px var(--bad)}
+.opt.bad .k{color:var(--bad)}
+
+.hint{background:var(--hint-bg);box-shadow:0 0 0 2px var(--hint);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.hint .label{color:var(--hint)}
+.fb{padding:14px;display:flex;flex-direction:column;gap:10px}
+.fb.ok{background:var(--ok-bg);box-shadow:0 0 0 2px var(--ok)}
+.fb.bad{background:var(--bad-bg);box-shadow:0 0 0 2px var(--bad)}
+.fb .verdict{font-family:var(--display);font-size:14px;letter-spacing:.06em}
+.fb.ok .verdict{color:var(--ok)}
+.fb.bad .verdict{color:var(--bad)}
+.why{border-top:2px dashed var(--line);padding-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:var(--panel2);box-shadow:0 0 0 2px var(--line);padding:12px;display:flex;flex-direction:column;gap:2px}
+.stat .v{font-family:var(--num);font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+.stat .v.good{color:var(--ok)} .stat .v.low{color:var(--bad)} .stat .v.mid{color:var(--khaki)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:72px 1fr 52px;gap:10px;align-items:center}
+.bar .meter{height:14px;background:var(--line);position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0}
+.bar .n{font-family:var(--num);font-size:22px;text-align:right;font-variant-numeric:tabular-nums}
+.close{display:grid;gap:8px}
+.close p{padding-left:12px;border-left:4px solid var(--line)}
+.close p.s{border-color:var(--ok)} .close p.r{border-color:var(--bad)}
+.foot{font-size:13px;color:var(--muted);text-align:center}
+@media (max-width:480px){ body{font-size:16px} .q{font-size:18px} .panel{padding:16px} .track{gap:2px} }
+@media (prefers-reduced-motion:no-preference){ .panel.enter{animation:in .25s steps(4) both} @keyframes in{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}} }
+</style>
+
+<main id="app" aria-live="polite"></main>
+
+<script>
+const TOP = {im:"Imperialismo", na:"Nacionalismo", pa:"Paz Armada y alianzas", ci:"Causa inmediata", de:"Desarrollo de la guerra", co:"Consecuencias"};
+const DIF = {F:"Fácil", M:"Media", D:"Difícil"};
+
+/* Ronda 1. En cada pregunta, o[0] es la correcta (se baraja al mostrar). tr = por qué falla cada distractor (o[1..3]). h = pista (solo ronda 2). */
+const R1 = [
+{id:"E1",d:"F",t:"ci",q:"Asesinan a Francisco Fernando en Sarajevo. ¿Por qué Austria-Hungría lo tomó como un ataque contra todo el imperio y no como un crimen aislado?",
+o:["Era el heredero al trono: atacarlo era atacar el futuro del imperio, y el autor era un nacionalista serbio.","Era el emperador en ejercicio y el imperio quedó sin gobierno.","Era el general que comandaba al ejército austriaco en los Balcanes.","Era el embajador de Austria-Hungría en Serbia."],
+w:"Francisco Fernando era el heredero: el que iba a gobernar después. Y el que disparó era un nacionalista serbio. Para Austria-Hungría eso no era un crimen común: era un ataque al futuro del imperio que venía desde el lado de Serbia, justo el país sobre el que quería avanzar.",
+tr:["Todavía no gobernaba; era el que venía. El emperador siguió vivo y el imperio siguió funcionando.","No era un militar al mando. Su peso venía del trono, no del ejército.","Era miembro de la familia imperial, no un diplomático."],
+h:"¿Qué pierde un imperio cuando matan a alguien que todavía no gobierna, pero que iba a gobernar? ¿Y qué importa de dónde venía el que disparó?"},
+{id:"E2",d:"F",t:"pa",q:"Entre fines del siglo XIX y 1914 se habla de 'Paz Armada'. ¿Qué describe ese nombre que parece contradictorio?",
+o:["No había guerra abierta entre las potencias europeas, pero todas se armaban como si fuera a estallar una en cualquier momento.","Una paz vigilada por un ejército internacional que impedía las guerras.","Un período en que las potencias firmaron acuerdos para reducir sus armas.","Una paz sin ninguna tensión entre europeos, porque todos los conflictos ocurrían en las colonias."],
+w:"'Paz' describe la superficie: no había guerra entre las grandes potencias. 'Armada' describe lo que pasaba por debajo: desconfianza, gasto militar creciente, servicio militar obligatorio y alianzas. Era una paz sostenida por el miedo a la guerra, no por la confianza.",
+tr:["Ese ejército internacional no existía. Cada potencia se armaba por su cuenta y contra las otras.","Pasó lo contrario: el gasto en armas subía año a año.","Sí había tensión entre europeos: desconfianza, rivalidades imperialistas y conflictos en los Balcanes."],
+h:"Separa las dos palabras. ¿Qué parte de ese período describe 'paz' y qué parte describe 'armada'? ¿Pueden ser verdad las dos al mismo tiempo?"},
+{id:"E3",d:"F",t:"im",q:"Las fábricas europeas del siglo XIX necesitaban algodón, caucho y metales que en Europa escaseaban. ¿Qué consecuencia tuvo esa necesidad?",
+o:["Las potencias buscaron conquistar territorios fuera de Europa donde estuvieran esos recursos.","Las fábricas europeas cerraron y la industria se trasladó a África.","Europa creó la Sociedad de las Naciones para comprar recursos a precio justo.","Las potencias dejaron de competir entre ellas para repartirse los recursos en partes iguales."],
+w:"Industria que crece necesita más materias primas. Si no las tienes en casa, vas a buscarlas afuera y, para asegurarlas, controlas el territorio. Esa es la lógica económica del imperialismo: territorios y materias primas, como dice la guía.",
+tr:["Las fábricas siguieron en Europa. Lo que se buscaba afuera era lo que las alimentaba.","La Sociedad de las Naciones nace en 1919, después de la guerra. Está décadas fuera de la época.","Pasó lo contrario: la competencia por esos recursos generó rivalidades, como la de Gran Bretaña y Alemania."],
+h:"Si a tu fábrica le falta algo que no existe en tu país, ¿qué opciones tienes? ¿Cuál de ellas elegiría una potencia con ejército y barcos?"},
+{id:"E4",d:"F",t:"na",q:"Antes de 1914, Francia miraba a Alemania con hostilidad. ¿Qué la explicaba?",
+o:["En 1871 Francia había perdido Alsacia y Lorena frente a Alemania y quería recuperarlas.","Alemania le había quitado a Francia sus colonias en Asia.","Un nacionalista alemán había asesinado al heredero del trono francés.","Alemania había invadido Francia pasando por Bélgica."],
+w:"La guerra franco-prusiana de 1871 dejó a Francia sin Alsacia y Lorena. Para el nacionalismo francés era una herida abierta: territorio propio en manos del rival. De ahí la hostilidad, décadas antes de 1914.",
+tr:["La guía no menciona eso. La disputa entre Francia y Alemania en la guía es por territorio europeo.","Estás mezclando con Sarajevo: el asesinado fue el heredero de Austria-Hungría, y el autor era serbio.","Eso pasó en 1914, con la guerra ya empezada. Es consecuencia de la hostilidad, no su origen."],
+h:"Busca algo que haya pasado ANTES de 1914 entre esos dos países. ¿Qué pierde un país en una guerra que después quiere recuperar?"},
+{id:"E5",d:"F",t:"de",q:"El 4 de agosto de 1914 Inglaterra entra a la guerra contra Alemania. ¿Qué la hizo entrar en ese momento?",
+o:["Alemania invadió Bélgica, un país neutral.","Austria-Hungría le declaró la guerra a Serbia.","Alemania hundió el Lusitania, un barco con pasajeros.","Rusia firmó la paz por separado con Alemania."],
+w:"La guía lo conecta directo: el 4 de agosto Alemania invade Bélgica y eso hace entrar a Inglaterra. Invadir a un neutral rompía las reglas y dejaba a Alemania en la costa justo frente a Inglaterra.",
+tr:["Eso fue el 28 de julio y arrastró primero a Rusia. A Inglaterra la mueve otro hecho.","El Lusitania es la excusa de Estados Unidos, años después.","Eso es Brest-Litovsk, en 1918. Inglaterra ya llevaba casi cuatro años en guerra."],
+h:"Inglaterra no estaba amenazada ni por Serbia ni por Austria. ¿Qué movimiento alemán afectó a un país que no era parte del conflicto y que además quedaba cerca de Inglaterra?"},
+{id:"E6",d:"F",t:"de",q:"Rusia se retira de la guerra en marzo de 1918. ¿Por qué?",
+o:["La revolución bolchevique derrocó al zar y Lenin firmó la paz con Alemania (tratado de Brest-Litovsk).","Alemania conquistó Moscú y obligó al zar a rendirse.","Estados Unidos le ordenó retirarse para ocupar su lugar.","Rusia ya había recuperado los territorios que buscaba."],
+w:"Primero cambió el gobierno: en 1917 la revolución bolchevique sacó al zar y llevó a Lenin al poder. El nuevo gobierno firmó con Alemania el tratado de Brest-Litovsk para salir de la guerra. El cambio interno explica la salida externa.",
+tr:["La guía no habla de una toma de Moscú. Lo que cambia es el gobierno ruso, desde adentro.","EE.UU. entró por sus propias razones y no tenía cómo ordenarle nada a Rusia.","La guía no menciona territorios que Rusia quisiera recuperar. Eso se parece más al caso de Francia."],
+h:"¿Qué pasó dentro de Rusia en 1917? Si cambia quién gobierna un país, ¿puede cambiar su decisión de seguir en una guerra?"},
+{id:"E7",d:"F",t:"co",q:"Durante la guerra, millones de mujeres empezaron a trabajar fuera de su casa, por ejemplo en fábricas de armas. ¿Por qué?",
+o:["Los hombres llevaban años en el frente y alguien tenía que mantener la producción.","El Tratado de Versalles obligó a los países a contratar mujeres.","La Sociedad de las Naciones lo decretó para fomentar la cooperación.","Las fábricas de armas cerraron y solo quedaron trabajos para mujeres."],
+w:"Causa: una guerra muy larga que saca a millones de hombres de sus trabajos durante años. Efecto: las fábricas, sobre todo las de armas, se quedan sin trabajadores y las mujeres ocupan esos puestos. Sin la duración de la guerra, el cambio no habría sido tan masivo.",
+tr:["Versalles es de 1919, con la guerra ya terminada. Las mujeres estaban en las fábricas desde antes.","La Sociedad de las Naciones también es de posguerra.","Pasó lo contrario: las fábricas de armas trabajaban más que nunca."],
+h:"Piensa en una fábrica en 1916. ¿Dónde están los hombres que trabajaban ahí? ¿Y qué pasa si esa fábrica deja de producir en plena guerra?"},
+{id:"E8",d:"F",t:"de",q:"El plan Schlieffen mandó al ejército alemán a cruzar Bélgica a toda velocidad. ¿Qué buscaba?",
+o:["Llegar rápido a París y derrotar a Francia antes de que la guerra se alargara.","Conquistar Bélgica para quedarse con sus colonias en África.","Cruzar el canal y atacar a Inglaterra en su isla.","Unir al Imperio alemán a los pueblos de habla germana de Bélgica."],
+w:"El objetivo era París, y rápido: por eso esta etapa se llama 'guerra de movimientos'. La apuesta alemana era ganar en el oeste antes de que la guerra se volviera larga. El plan fracasó en el río Marne, y de ahí viene la guerra de trincheras.",
+tr:["Bélgica era el camino, no la meta. La guía dice que el destino era París.","La guía no dice que buscara atacar Inglaterra. De hecho, invadir Bélgica es lo que hace entrar a Inglaterra.","Eso es pangermanismo, y la guía lo conecta con Austria, no con Bélgica."],
+h:"Si cruzas un país a toda velocidad sin detenerte en él, ¿ese país es tu meta o tu camino? ¿Hacia dónde apunta ese camino?"},
+{id:"E9",d:"F",t:"ci",q:"Tras el asesinato, Austria-Hungría le mandó a Serbia un ultimátum (una lista de exigencias con plazo, bajo amenaza de guerra) que la guía llama 'humillante'. ¿Qué buscaba en realidad?",
+o:["Que Serbia lo rechazara, para tener una justificación para atacarla y anexarla.","Una paz duradera con Serbia, con garantías para ambos.","Que Serbia se uniera a su alianza contra Rusia.","Obligar a Rusia a mediar entre ambos países."],
+w:"La guía dice que Austria-Hungría 'vio la oportunidad de anexar a Serbia' y que 'para ello' envió el ultimátum. Si las condiciones son humillantes a propósito, lo esperable es el rechazo. Y el rechazo le daba la excusa para declarar la guerra el 28 de julio.",
+tr:["Un ultimátum humillante no busca acuerdo: busca que el otro diga que no.","Nada en la guía apunta a eso. Austria-Hungría quería anexar Serbia, no aliarse con ella.","Rusia no medió: apoyó a Serbia. Y eso fue justo lo que agrandó la guerra."],
+h:"Si quieres que alguien acepte algo, ¿lo redactas para que sea humillante? Si te dice que no, ¿qué ganas tú con ese 'no'?"},
+{id:"E10",d:"F",t:"na",q:"¿Cuál de estas acciones es nacionalismo, tal como lo define la guía?",
+o:["Exaltar el idioma, las costumbres y la historia propia como lo que define a un pueblo.","Conquistar territorios en otros continentes para obtener materias primas.","Firmar acuerdos para defenderse mutuamente si atacan a un aliado.","Aumentar año a año el gasto en armamento por desconfianza a los vecinos."],
+w:"Nacionalismo es poner en lo más alto lo propio de la nación: idioma, costumbres, historia. Las otras tres opciones son los otros antecedentes de la guerra: imperialismo, sistema de alianzas y Paz Armada. Distinguirlos importa porque cada uno empuja hacia la guerra por una razón distinta.",
+tr:["Eso es imperialismo: expansión por recursos y territorio.","Eso es el sistema de alianzas.","Eso es la carrera armamentista de la Paz Armada."],
+h:"Los cuatro antecedentes de la guerra están en estas opciones. ¿Cuál habla de identidad, y cuáles hablan de recursos, pactos o armas?"},
+
+{id:"M1",d:"M",t:"pa",q:"El 28 de julio de 1914 Austria-Hungría le declara la guerra a Serbia. Una semana después peleaban Alemania, Rusia, Francia e Inglaterra. ¿Qué explica que un conflicto entre dos países escalara tan rápido?",
+o:["El sistema de alianzas: Rusia apoyó a Serbia, Alemania fue contra Rusia y Francia, y cada declaración arrastraba a otro país.","Serbia atacó al mismo tiempo a todos esos países.","La Sociedad de las Naciones obligó a sus miembros a intervenir.","Las colonias africanas declararon la guerra y arrastraron a sus metrópolis."],
+w:"Las alianzas funcionan como fichas de dominó conectadas: Austria-Hungría ataca a Serbia, Rusia apoya a Serbia, Alemania le declara la guerra a Rusia y a Francia, invade Bélgica y entra Inglaterra. Ningún país se metió solo: cada uno fue arrastrado por un compromiso o por la jugada del anterior.",
+tr:["Serbia era el país atacado, no el que atacaba.","La Sociedad de las Naciones se crea en 1919, como respuesta a esta guerra.","Fue al revés: las colonias entraron arrastradas por sus metrópolis europeas."],
+h:"Arma la cadena: ¿quién apoyó a Serbia? ¿Quién reaccionó contra ese país? ¿Quién entró después? ¿Qué une cada eslabón con el siguiente?"},
+{id:"M2",d:"M",t:"na",q:"Alemania soñaba con unir a todos los pueblos de habla germana (pangermanismo), y eso incluía a Austria. ¿Por qué esa idea era un problema para Austria-Hungría?",
+o:["Austria era parte de un imperio con otros pueblos: unirla a Alemania significaba partir ese imperio.","Austria quería recuperar Alsacia y Lorena, y eso la enfrentaba con Alemania.","Austria no hablaba alemán y rechazaba esa unión.","El pangermanismo solo buscaba colonias en África, y Austria no tenía."],
+w:"Austria hablaba alemán, pero era una pieza de Austria-Hungría, un imperio con muchos pueblos. Sacar a Austria para pegarla a Alemania desarmaba el imperio. Un mismo nacionalismo podía unir a unos y romper a otros.",
+tr:["Alsacia y Lorena son la disputa de Francia, no de Austria.","Austria era de habla germana; por eso aparece en el sueño pangermanista.","El pangermanismo es nacionalista (unir pueblos por idioma), no colonial."],
+h:"¿De qué estaba hecho Austria-Hungría? Si sacas una de sus piezas para pegarla a otro país, ¿qué le pasa al resto?"},
+{id:"M3",d:"M",t:"im",q:"Alemania entró tarde al reparto colonial, pero con mucha fuerza. ¿Por qué eso la enfrentó con Gran Bretaña?",
+o:["Gran Bretaña lideraba el reparto y gran parte del territorio ya tenía dueño: para crecer, Alemania tenía que disputarle espacio.","Gran Bretaña no tenía colonias y quería las mismas que Alemania.","Alemania quería devolverles la independencia a las colonias británicas.","Alemania se alió con China contra Gran Bretaña."],
+w:"Llegar tarde a un reparto significa que lo mejor ya está tomado. Si igual quieres crecer, y con fuerza, solo puedes hacerlo chocando con quien llegó primero y tiene más: Gran Bretaña. De ahí la rivalidad imperialista.",
+tr:["Fue al revés: Gran Bretaña era la que lideraba el reparto.","Alemania quería más colonias, no liberar las ajenas.","En la guía, China es asediada por las potencias, no aliada de Alemania."],
+h:"Imagina que llegas último a repartir una pizza que ya está casi entera en platos ajenos. Si igual quieres comer harto, ¿con quién vas a terminar peleando?"},
+{id:"M4",d:"M",t:"im",q:"China era un imperio enorme y antiguo, pero hacia 1880 fue asediada por Gran Bretaña, Francia, Rusia, Japón y EE.UU. ¿Qué lo hizo posible?",
+o:["Su administración y su ejército habían perdido eficacia frente a occidente, y los europeos ya controlaban sus puertos comerciales.","China le declaró la guerra a Europa y perdió.","La Conferencia de Berlín repartió China entre las potencias.","China pidió ser colonizada para modernizar su industria."],
+w:"Tamaño no es fuerza. Un Estado con administración y ejército debilitados, que además perdió el control de sus puertos, queda expuesto. Las potencias aprovecharon esa debilidad, como dice la guía.",
+tr:["La guía no menciona una guerra china contra Europa. Habla de debilitamiento.","La Conferencia de Berlín repartió África, no Asia.","Nada en la guía indica eso. China consideraba 'bárbaros' a los occidentales."],
+h:"Si un imperio es gigante pero lo atacan igual, el tamaño no bastó. ¿Qué se había debilitado por dentro, y qué ya controlaban los extranjeros?"},
+{id:"M5",d:"M",t:"im",q:"Varias potencias exploraban y conquistaban África al mismo tiempo. ¿Para qué se necesitó la Conferencia de Berlín (1885)?",
+o:["Para resolver con diplomacia la disputa entre potencias, repartiendo África antes de que chocaran entre ellas.","Para devolverles los territorios a los pueblos africanos.","Para firmar la paz después de la Primera Guerra Mundial.","Para repartir China entre las potencias europeas."],
+w:"Cuando muchos quieren lo mismo al mismo tiempo, el riesgo es que choquen entre ellos. La conferencia fijó reglas para repartir sin pelear entre europeos. Ojo: participaron 14 países europeos y ningún africano. Se decidió sobre África sin los africanos.",
+tr:["No hubo ningún país africano en la conferencia. Difícil devolverles algo sin siquiera invitarlos.","Es de 1885, casi 30 años antes de la guerra.","China está en Asia. Berlín fue sobre África."],
+h:"La guía dice que hubo una 'pugna' que se resolvió 'diplomáticamente'. ¿Entre quiénes era la pugna y qué querían evitar?"},
+{id:"M6",d:"M",t:"de",q:"¿Por qué la guerra en el Frente Occidental pasó de avances rápidos a trincheras que casi no se movían?",
+o:["El plan Schlieffen fracasó en el Marne: ningún bando logró avanzar y ambos se enterraron para resistir.","Rusia salió de la guerra y no quedó a quién atacar.","Estados Unidos llegó con tanques que frenaron todo.","Los países firmaron un acuerdo para pelear solo desde trincheras."],
+w:"La guerra de movimientos dependía de que Alemania llegara a París. Cuando los franceses la frenan en el Marne (septiembre de 1914), ningún lado logra romper al otro. Si no puedes avanzar y no quieres retroceder, cavas: así nace la guerra de trincheras.",
+tr:["Rusia sale en 1918; las trincheras empiezan a fines de 1914.","EE.UU. entra en 1917, cuando las trincheras ya llevaban años.","No hubo tal acuerdo. Las trincheras fueron consecuencia del empate, no una regla."],
+h:"¿Qué pasó en septiembre de 1914? Si un ataque se frena y ninguno de los dos puede avanzar, ¿qué haces para no perder lo que ya tienes?"},
+{id:"M7",d:"M",t:"de",q:"En una guerra de desgaste como la de trincheras, ¿qué decidía quién iba ganando?",
+o:["Quién aguantaba más: la resistencia de los soldados y la capacidad de abastecer el frente.","Quién conquistaba más territorio en cada batalla.","Quién tenía más colonias en Oceanía.","Quién había declarado la guerra primero."],
+w:"Si los frentes casi no se mueven, ganar terreno deja de ser la medida. Lo que cuenta es quién se queda primero sin comida, sin municiones o sin hombres. Por eso pesan tanto la industria, la producción y, al final, la llegada de fuerzas nuevas.",
+tr:["En las trincheras casi no se ganaba territorio; ese es justamente el punto.","Las colonias sumaban soldados, pero la guía define el desgaste por aguante y abastecimiento.","Declarar primero no da ventaja en una guerra larga."],
+h:"'Desgaste' viene de gastar. Si nadie avanza, ¿qué se va gastando de a poco en cada bando?"},
+{id:"M8",d:"M",t:"de",q:"En 1918 Rusia salió de la guerra, y eso favorecía a Alemania. Aun así, Alemania perdió. ¿Por qué?",
+o:["La entrada de EE.UU. sumó fuerzas nuevas a la Entente y pesó más que la ventaja alemana.","Rusia volvió a la guerra a fines de 1918.","Alemania no pudo mover tropas del este al oeste.","El tratado de Brest-Litovsk obligaba a Alemania a rendirse."],
+w:"Dos fuerzas empujaban en sentidos contrarios: la salida de Rusia liberaba tropas alemanas para el oeste, pero EE.UU. traía fuerzas nuevas a la Entente. En una guerra de desgaste, el que suma hombres y recursos frescos rompe el equilibrio.",
+tr:["La guía no dice eso. Rusia firmó la paz y quedó fuera.","La guía dice lo contrario: Alemania pudo concentrarse en el Frente Occidental.","Brest-Litovsk fue la paz entre Rusia y Alemania, no una rendición alemana."],
+h:"Haz una balanza: ¿qué se le quitó a un lado en 1918 y qué se le agregó al otro? ¿Cuál pesa más en una guerra de aguante?"},
+{id:"M9",d:"M",t:"na",q:"Para que los jóvenes se enlistaran, muchos países usaron propaganda basada en el nacionalismo. ¿Por qué el nacionalismo funcionaba para eso?",
+o:["Si sientes que defiendes tu nación, tu idioma y tu historia, arriesgar la vida parece un deber.","Porque el nacionalismo prometía colonias a cada soldado.","Porque el nacionalismo obligaba por ley a enlistarse.","Porque el nacionalismo hacía que la guerra pareciera corta y sin riesgo."],
+w:"La propaganda necesita un motivo más grande que la persona. El nacionalismo lo entrega: no peleas por un gobierno, peleas por 'lo tuyo'. Así, un sentimiento que venía desde la Revolución Francesa se volvió herramienta de reclutamiento.",
+tr:["La guía no dice nada de premios coloniales para soldados.","Lo obligatorio era el servicio militar, que es una ley. El nacionalismo es un sentimiento.","Quizás mucha gente lo creyó, pero eso no es lo que hace funcionar al nacionalismo: lo que funciona es la identidad."],
+h:"¿Qué tiene que sentir una persona para aceptar ir a morir por algo? ¿Qué le ofrece el nacionalismo que no le ofrece una orden?"},
+{id:"M10",d:"M",t:"co",q:"El Tratado de Versalles obligó a Alemania a pagar indemnizaciones (pagos por los daños de la guerra), en especial a Francia. ¿Por qué justo a Francia?",
+o:["Gran parte del Frente Occidental estaba en su territorio, así que sufrió más destrucción material.","Porque Francia ganó la guerra sola.","Porque Francia había declarado la guerra primero.","Porque Francia era la que más colonias tenía que perder."],
+w:"Alemania invadió Francia y las trincheras corrían paralelas a la frontera franco-alemana. Años de guerra de desgaste destruyeron ciudades, campos e industria francesa. Una indemnización paga por el daño, y el daño más grande estaba ahí.",
+tr:["La ganó la Entente, con Inglaterra y desde 1917 con EE.UU.","La primera declaración fue de Austria-Hungría contra Serbia.","Una indemnización paga daños sufridos, no colonias."],
+h:"Una indemnización es un pago por daños. ¿Dónde se peleó físicamente la guerra del Frente Occidental?"},
+
+{id:"H1",d:"D",t:"de",q:"Contrafactual: Alemania ataca a Francia directo por la frontera común, sin pasar por Bélgica. Según la cadena de la guía, ¿qué pieza de agosto de 1914 se debilita?",
+o:["Inglaterra pierde el motivo concreto que la hizo entrar a la guerra ese 4 de agosto.","Rusia ya no apoya a Serbia.","Francisco Fernando no habría sido asesinado.","Francia ya no querría recuperar Alsacia y Lorena."],
+w:"En la guía, lo que hace entrar a Inglaterra es la invasión a Bélgica. Si sacas esa pieza, el motivo inmediato desaparece. No significa que Inglaterra nunca habría entrado: significa que esa razón específica ya no está. Un contrafactual es eso: cambias una pieza y miras qué dependía de ella.",
+tr:["El apoyo ruso a Serbia es anterior y no depende de la ruta alemana.","Sarajevo ocurrió antes. Un cambio posterior no puede deshacerlo.","Ese deseo venía desde 1871 y no depende de por dónde atacara Alemania."],
+h:"Un cambio solo puede afectar lo que viene después. ¿Qué país, en la guía, entra a la guerra específicamente por lo que pasó en Bélgica?"},
+{id:"H2",d:"D",t:"pa",q:"Contrafactual: en julio de 1914 Rusia decide no apoyar a Serbia. ¿Qué escenario es más coherente con la guía?",
+o:["Probablemente una guerra local entre Austria-Hungría y Serbia: sin Rusia no se activa la cadena hacia Alemania, Francia e Inglaterra.","La guerra se vuelve mundial igual, porque EE.UU. ya estaba en guerra.","Serbia le declara la guerra a Alemania para compensar.","Francia invade Austria-Hungría para defender a Serbia."],
+w:"Rusia era el primer eslabón que convertía el conflicto en europeo: después venían Alemania contra Rusia y contra Francia. Sin ese eslabón, la cadena se corta en el primer paso. No es seguro, porque la historia no se puede repetir en laboratorio, pero es lo más coherente con la lógica de alianzas.",
+tr:["EE.UU. entra en 1917. En julio de 1914 era neutral.","Nada indica que Serbia buscara pelear con Alemania. Era el país atacado.","En la guía, Francia entra porque Alemania le declara la guerra, no para defender a Serbia."],
+h:"En la cadena de 1914, ¿quién fue el primero en sumarse después de Austria-Hungría y Serbia? Ahora sácalo: ¿qué eslabones quedan sin conexión?"},
+{id:"H3",d:"D",t:"im",q:"¿Por qué una guerra que empezó en los Balcanes terminó con soldados de la India peleando en Europa y combates en islas de Oceanía?",
+o:["El imperialismo había dado a las potencias europeas colonias en todo el mundo, y al entrar en guerra arrastraron a sus colonias con ellas.","La India y las islas de Oceanía tenían sus propias alianzas con Serbia.","La Sociedad de las Naciones reclutó soldados en todos los continentes.","La Conferencia de Berlín obligaba a las colonias a participar en guerras europeas."],
+w:"Aquí se juntan los dos extremos de la guía: el imperialismo del siglo XIX y la mundialización de la guerra. Si tu imperio abarca medio mundo, tu guerra también. Inglaterra, por ejemplo, movilizó población de la India. Sin imperialismo, la guerra habría sido mucho más europea.",
+tr:["Las colonias no tenían política exterior propia: las decisiones las tomaba la metrópolis.","La Sociedad de las Naciones se crea después de la guerra.","Berlín repartió África; no trataba de guerras futuras."],
+h:"¿Quién gobernaba la India en 1914? Si el que te gobierna entra en guerra, ¿puedes quedarte afuera?"},
+{id:"H4",d:"D",t:"pa",q:"Dos países vecinos desconfían uno del otro. El país A agranda su ejército 'solo para defenderse'. Según la lógica de la Paz Armada, ¿qué es lo más probable que pase?",
+o:["B lo ve como amenaza y también se arma; A ve eso y se arma más: los dos terminan menos seguros, aunque ambos digan que se defienden.","B se siente protegido por su vecino y reduce su ejército.","B declara la guerra de inmediato para atacar primero.","Nada cambia, porque armarse para defenderse no amenaza a nadie."],
+w:"Es un espiral: lo que para A es defensa, para B es amenaza. Cada respuesta justifica la siguiente y nadie quiere quedar atrás, así que todos gastan más y la desconfianza crece. Así funcionó la carrera armamentista antes de 1914: más armas no trajeron más seguridad.",
+tr:["Desde afuera no puedes saber si el ejército del vecino es 'solo defensivo'. Con desconfianza, lo lees como amenaza.","Podría pasar, pero no es lo que describe la Paz Armada: fueron décadas de armarse sin guerra abierta.","Desde el lado del vecino, un ejército más grande al frente sí es una amenaza."],
+h:"Ponte en el lugar de B. Tu vecino, con quien tienes historia de conflictos, duplica su ejército. ¿Le crees que es solo defensivo? ¿Qué haces tú, y cómo lo ve él después?"},
+{id:"H5",d:"D",t:"co",q:"Europa estaba entre los ganadores de la guerra. Aun así, después de 1918 la influencia mundial se movió hacia EE.UU. y Japón. ¿Cómo se explica?",
+o:["Europa quedó destruida y perdió poder económico, mientras EE.UU. y Japón no sufrieron esa destrucción en su territorio.","El Tratado de Versalles le entregó a EE.UU. las colonias europeas.","Japón ganó la guerra sin ayuda de nadie.","Las potencias europeas decidieron cederles el poder voluntariamente."],
+w:"Ganar una guerra no es lo mismo que salir fuerte de ella. Europa ganó, pero con su economía y su territorio destruidos. EE.UU. y Japón no tuvieron el frente en casa, así que su peso relativo creció. Es un cambio de posición: Europa bajó más de lo que ellos subieron.",
+tr:["Las colonias alemanas se repartieron entre los vencedores; la guía no dice que se le entregaran a EE.UU.","Japón participó, pero la guerra se decidió en Europa, con la Entente.","Nadie cede poder voluntariamente. Europa lo perdió por la destrucción."],
+h:"Si dos equipos 'ganan' pero uno termina con todos sus jugadores lesionados, ¿quién está mejor para el próximo partido? ¿Dónde se peleó la guerra y dónde no?"},
+{id:"H6",d:"D",t:"co",q:"Después de la guerra desaparecieron cuatro imperios: Alemania, Austria-Hungría, Turquía y Rusia. Pero Rusia no estaba en el bando derrotado. ¿Qué explica que también cayera?",
+o:["El desgaste de la guerra rompió su sistema por dentro: la revolución de 1917 derrocó al zar.","Versalles la castigó como responsable de la guerra.","Alemania la conquistó completa después de Brest-Litovsk.","Rusia se unió a la Sociedad de las Naciones y dejó de ser imperio por decisión propia."],
+w:"Los otros tres cayeron por la derrota. Rusia cayó por dentro: la guerra la desgastó tanto que estalló la revolución bolchevique y el zar fue derrocado. Caminos distintos, misma causa de fondo: una guerra larga que ningún imperio viejo pudo sostener.",
+tr:["Versalles culpó a Alemania, no a Rusia.","Brest-Litovsk fue un tratado de paz, no una conquista total.","La guía no dice nada de eso. Rusia ya había cambiado de régimen en 1917."],
+h:"No todos los imperios caen por perder una batalla. ¿Qué pasó dentro de Rusia en 1917, y qué tuvo que ver la guerra con eso?"},
+{id:"H7",d:"D",t:"co",q:"¿Cuál de estas afirmaciones es una interpretación, y no un hecho que se pueda comprobar con una fecha o un documento?",
+o:["'Alemania fue la responsable de la guerra.'","'Austria-Hungría le declaró la guerra a Serbia el 28 de julio de 1914.'","'Alemania invadió Bélgica el 4 de agosto de 1914.'","'Francisco Fernando fue asesinado en Sarajevo el 28 de junio de 1914.'"],
+w:"Que Versalles culpó a Alemania es un hecho: está escrito en el tratado. Que Alemania haya sido la responsable es un juicio, y se discute. Quienes lo sostienen apuntan a que Alemania declaró la guerra a Rusia y a Francia e invadió Bélgica. Quienes lo matizan apuntan a que Austria-Hungría declaró primero, que Rusia apoyó a Serbia y que las alianzas arrastraron a todos. Un hecho se comprueba; una responsabilidad se argumenta.",
+tr:["Esto se comprueba con una fecha y un documento: es un hecho.","Esto se comprueba con una fecha: es un hecho.","Esto se comprueba con una fecha y un lugar: es un hecho."],
+h:"Tres de estas frases se pueden comprobar mirando un calendario o un documento. ¿Cuál necesita argumentos y podría generar una discusión entre dos historiadores?"},
+{id:"H8",d:"D",t:"de",q:"Contrafactual: Alemania nunca bloquea el mar ni hunde barcos con pasajeros estadounidenses. ¿Qué parte del final de la guerra queda en duda?",
+o:["EE.UU. pierde su motivo para entrar; sin sus fuerzas nuevas, la ventaja alemana por la salida de Rusia pesa más.","Rusia no habría salido de la guerra.","No habría existido la guerra de trincheras.","Inglaterra no habría entrado a la guerra."],
+w:"Son dos eslabones. Sin bloqueo ni hundimientos, EE.UU. no tiene su pretexto para entrar. Sin EE.UU., la Entente no recibe las fuerzas nuevas que, según la guía, rompieron el equilibrio en 1918. La salida de Rusia habría ocurrido igual, porque venía de una revolución interna.",
+tr:["La salida de Rusia viene de la revolución interna, no del mar.","Las trincheras empiezan en 1914, mucho antes del conflicto naval con EE.UU.","Inglaterra entra en 1914 por Bélgica."],
+h:"Sigue la cadena: ¿qué país entra a la guerra por el tema naval? Y en 1918, ¿qué cambió ese país en la balanza del Frente Occidental?"},
+{id:"H9",d:"D",t:"co",q:"¿Por qué el trabajo de las mujeres durante la guerra terminó impulsando la lucha por el voto femenino?",
+o:["Al sostener la producción y la vida pública, se debilitó el argumento de que no debían participar, y ganaron presencia para exigir derechos.","El Tratado de Versalles estableció el voto femenino en todos los países.","La Sociedad de las Naciones lo hizo obligatorio para sus miembros.","Los gobiernos se lo dieron como premio sin que nadie lo pidiera."],
+w:"Cadena: guerra larga, hombres fuera, mujeres en fábricas y en el espacio público, demuestran en los hechos que pueden sostener el país, el argumento para excluirlas pierde fuerza y la lucha por el voto avanza. La guía dice 'avanzando en la lucha': fue un proceso, no un regalo.",
+tr:["Versalles trató sobre Alemania: colonias, territorios, indemnizaciones y armas.","La guía no le atribuye eso a la Sociedad de las Naciones.","La guía habla de 'lucha'. No fue un regalo."],
+h:"¿Con qué argumento se dejaba a las mujeres fuera de la vida pública? ¿Qué pasa con ese argumento cuando ellas sostienen el país durante cuatro años?"},
+{id:"H10",d:"D",t:"de",q:"Contrafactual: el plan Schlieffen funciona y Alemania toma París en 1914. ¿Qué rasgo de la guerra en el Frente Occidental probablemente no habría existido?",
+o:["La larga guerra de trincheras y desgaste.","El asesinato de Francisco Fernando en Sarajevo.","La Conferencia de Berlín.","El deseo francés de recuperar Alsacia y Lorena."],
+w:"Las trincheras nacen del fracaso del plan en el Marne. Si el plan funciona, no hay empate en el oeste y no hay razón para enterrarse durante años. Las otras tres opciones son anteriores: un cambio en septiembre de 1914 no puede borrarlas.",
+tr:["Sarajevo fue en junio de 1914, antes del plan. Lo que pasa después no cambia lo de antes.","Berlín es de 1885.","Ese deseo venía desde 1871."],
+h:"Un cambio en septiembre de 1914 solo puede afectar lo que viene después. Revisa en qué momento ocurrió cada opción."}
+];
+
+/* Banco de preguntas nuevas para la ronda 2 (fáciles y medias). */
+const POOL = [
+{id:"N1",d:"F",t:"ci",q:"El que disparó en Sarajevo era un nacionalista serbio. ¿Por qué un nacionalista serbio atacaría al heredero de Austria-Hungría?",
+o:["Veía a Austria-Hungría como el imperio que amenazaba a los serbios en los Balcanes.","Quería que Alemania ganara influencia en los Balcanes.","Defendía el pangermanismo y la unión de los pueblos germanos.","Buscaba vengar la pérdida de Alsacia y Lorena."],
+w:"El nacionalismo serbio buscaba proteger y fortalecer a su nación. Austria-Hungría quería anexar Serbia, como dice la guía. Para ese nacionalista, el futuro emperador era el símbolo del enemigo.",
+tr:["Alemania era aliada de Austria-Hungría; ayudarla no tendría sentido para un serbio.","El pangermanismo es nacionalismo alemán, no serbio.","Alsacia y Lorena son un tema francés."],
+h:"Un nacionalista quiere proteger a su propia nación. Según la guía, ¿qué imperio quería quedarse con Serbia?"},
+{id:"N2",d:"F",t:"pa",q:"Eres el gobierno de Serbia en julio de 1914 y recibes el ultimátum humillante. ¿Qué te da confianza para rechazarlo, aunque Austria-Hungría sea mucho más grande?",
+o:["Saber que Rusia te va a apoyar.","Saber que Alemania es tu aliada.","Saber que EE.UU. ya está en guerra contra Austria-Hungría.","Saber que Austria-Hungría no tiene ejército."],
+w:"Un país chico se atreve a decirle que no a uno grande cuando sabe que no va a estar solo. Rusia apoyó a Serbia. Eso es lo que hace una alianza: cambia lo que cada país se atreve a hacer.",
+tr:["Alemania era aliada de Austria-Hungría, el país que te amenaza.","EE.UU. era neutral y entra recién en 1917.","Austria-Hungría era una gran potencia con ejército."],
+h:"Si eres el más chico del curso y te amenaza el más grande, ¿qué te haría atreverte a decirle que no?"},
+{id:"N3",d:"F",t:"pa",q:"Antes de 1914, prácticamente todos los países europeos establecieron el servicio militar obligatorio. ¿Por qué?",
+o:["Para tener muchos soldados entrenados y listos ante una guerra que todos temían.","Para conquistar China.","Porque lo exigía el Tratado de Versalles.","Para que las mujeres pudieran trabajar en las fábricas."],
+w:"Si crees que la guerra puede estallar en cualquier momento, necesitas un ejército grande y entrenado desde antes. El servicio obligatorio era la forma de tenerlo. Es una pieza de la Paz Armada: prepararse para la guerra en tiempos de paz.",
+tr:["El asedio a China fue con flotas y comercio, no con los reclutas de toda Europa.","Versalles es de 1919, después.","Las mujeres entran a las fábricas durante la guerra, por la falta de hombres."],
+h:"¿Qué temían todas las potencias en esos años? Si temes eso, ¿qué necesitas tener listo antes de que pase?"},
+{id:"N4",d:"F",t:"im",q:"Los británicos fueron los primeros en explorar el interior de África, siguiendo el río Nilo. ¿Por qué ellos y por ahí?",
+o:["Ya tenían una fuerte presencia en Egipto, y el Nilo daba acceso al interior desde ahí.","La Conferencia de Berlín les había asignado el Nilo antes de explorarlo.","Alemania les pidió que exploraran por ella.","El Nilo era la única parte de África sin habitantes."],
+w:"Uno se expande desde donde ya está. Si controlas Egipto, el Nilo es una ruta natural hacia el interior. La presencia previa y la geografía explican el camino.",
+tr:["La Conferencia es de 1885, después de esas expediciones. Primero se exploró y después se repartió.","Alemania y Gran Bretaña eran rivales en el reparto.","La guía no dice eso. El Nilo era una ruta, no un lugar vacío."],
+h:"Para entrar a un lugar desconocido, ¿partes desde donde no tienes nada o desde donde ya tienes presencia? ¿Por dónde corre el Nilo?"},
+{id:"N5",d:"F",t:"im",q:"Antes del siglo XIX, los europeos solo ocupaban las costas de África. ¿Por qué no se metían al interior?",
+o:["Usaban las costas para embarcar esclavos; todavía no necesitaban controlar el interior.","La Sociedad de las Naciones lo prohibía.","Ya habían colonizado todo el interior.","África estaba repartida entre Japón y Estados Unidos."],
+w:"Lo que buscaban en ese momento, el tráfico de esclavos, se resolvía en la costa. Cuando la necesidad cambió a territorios y materias primas para la industria, cambió también lo que había que controlar: el interior.",
+tr:["La Sociedad de las Naciones es de 1919.","La guía dice que el interior era un 'misterio' para los europeos.","Japón y EE.UU. aparecen en Asia, no en África."],
+h:"¿Qué iban a buscar a África antes del siglo XIX? ¿Y dónde se conseguía eso?"},
+{id:"N6",d:"F",t:"im",q:"Japón no fue colonizado y se convirtió en una potencia. ¿Qué significó eso para China?",
+o:["Una potencia más presionándola: Japón se sumó al asedio.","Un aliado que la defendió de los europeos.","Que Japón y China se unieran contra Estados Unidos.","Que China dejara de ser asediada."],
+w:"Un vecino que se vuelve potencia en plena época imperialista no se convierte en protector: se convierte en competidor. Japón se sumó a las potencias que presionaban a China.",
+tr:["La guía dice lo contrario: Japón se sumó al asedio.","EE.UU. también se sumó al asedio sobre China.","El asedio aumentó, no terminó."],
+h:"En una época en que las potencias se expanden, ¿qué hace un país recién convertido en potencia con un vecino debilitado?"},
+{id:"N7",d:"M",t:"de",q:"Alemania peleaba al mismo tiempo en el Frente Occidental (Francia e Inglaterra) y en el Frente Oriental (Rusia). ¿Qué problema le generaba eso?",
+o:["Tenía que dividir sus fuerzas: lo que mandaba a un frente le faltaba en el otro.","Ninguno, porque los dos frentes estaban en el mismo lugar.","Obligó a Rusia a rendirse en 1914.","Le permitió ganar la batalla del Marne."],
+w:"Un soldado no se puede usar dos veces. Cada soldado en el este es uno menos en el oeste. Por eso la salida de Rusia en 1918 importó tanto: permitió juntar todo en un solo frente.",
+tr:["Uno estaba hacia Francia y el otro hacia Polonia y Rusia: lados opuestos de Alemania.","Rusia sale en 1918, por la revolución.","Alemania fue frenada en el Marne."],
+h:"Si tienes 100 soldados y dos frentes, ¿cuántos puedes mandar a cada uno? ¿Qué pasa en el frente que queda más débil?"},
+{id:"N8",d:"M",t:"de",q:"Con el tratado de Brest-Litovsk (1918), Rusia sale de la guerra. ¿Qué ventaja inmediata le da eso a Alemania?",
+o:["Puede trasladar tropas del este y concentrarse en el Frente Occidental.","Gana la guerra automáticamente.","Consigue el apoyo de EE.UU.","Recupera Alsacia y Lorena."],
+w:"Un frente que se cierra libera soldados. Alemania pudo concentrarse en el oeste. Que igual perdiera muestra cuánto pesó la entrada de EE.UU.",
+tr:["Le quedaba el Frente Occidental entero, con Francia, Inglaterra y pronto EE.UU.","EE.UU. estaba en guerra contra Alemania.","Alsacia y Lorena eran alemanas desde 1871. El tema era que Francia las quería de vuelta."],
+h:"Si uno de tus dos frentes se cierra, ¿qué pasa con los soldados que estaban ahí?"},
+{id:"N9",d:"M",t:"de",q:"En la guerra de trincheras se usaron mucho las ametralladoras. ¿Por qué eso hacía tan mortal atacar una trinchera enemiga?",
+o:["El atacante tenía que cruzar terreno abierto frente a armas que disparaban sin parar desde posiciones protegidas.","Las ametralladoras solo servían para reconocimiento aéreo.","Las ametralladoras solo se usaban en el mar.","Porque las trincheras estaban en África."],
+w:"El defensor está protegido bajo tierra; el atacante está expuesto en campo abierto. Con armas de largo alcance y mucho fuego, cruzar ese espacio era casi suicida. Por eso los frentes no se movían, y por eso se inventaron cosas como el tanque.",
+tr:["El reconocimiento era la función de aviones y dirigibles.","En el mar la novedad eran los submarinos.","El Frente Occidental iba de Suiza al Mar del Norte."],
+h:"Compara: tú corres por un campo abierto; el otro está dentro de un hoyo con un arma que dispara muchísimo. ¿Quién tiene la ventaja?"},
+{id:"N10",d:"M",t:"de",q:"Los aviones de la Primera Guerra se usaron sobre todo para reconocimiento (observar), más que para atacar. ¿Por qué observar desde arriba era tan valioso en una guerra de trincheras?",
+o:["Desde el suelo no se veía qué había detrás de las trincheras enemigas; desde arriba sí.","Porque así se podían bombardear ciudades de EE.UU.","Porque los aviones transportaban a los soldados de la India.","Porque reemplazaban a las ametralladoras."],
+w:"Cuando todos están enterrados, la información vale oro: dónde está la artillería, dónde se juntan tropas, por dónde viene el próximo ataque. Desde el suelo ves un muro de tierra; desde el aire ves el plan.",
+tr:["Se usaban para observar más que para atacar, y EE.UU. estaba al otro lado del océano.","La guía no menciona eso.","Son funciones distintas: uno observa, la otra dispara."],
+h:"Estás en una trinchera. ¿Qué alcanzas a ver del enemigo desde ahí? ¿Qué cambia si subes mil metros?"},
+{id:"N11",d:"F",t:"co",q:"La guía dice que la gran duración de la guerra tuvo consecuencias importantes. ¿Cuál de estas depende directamente de que la guerra fuera larga y no corta?",
+o:["Que las mujeres reemplazaran a los hombres en el trabajo durante años.","El asesinato de Francisco Fernando.","La rivalidad entre Gran Bretaña y Alemania por las colonias.","La pérdida de Alsacia y Lorena en 1871."],
+w:"Una guerra de pocas semanas no reordena el trabajo de un país: los hombres vuelven pronto. Una de cuatro años sí. Las otras opciones pasaron antes de la guerra, así que su duración no pudo causarlas.",
+tr:["Eso fue lo que la desató, antes de que empezara.","Es un antecedente del siglo XIX.","Eso es de 1871."],
+h:"Una causa no puede venir después de su efecto. ¿Cuál de estas cosas ocurrió durante la guerra y necesitaba tiempo para ocurrir?"},
+{id:"N12",d:"M",t:"co",q:"Versalles le quitó a Alemania sus colonias y las repartió entre los vencedores. ¿Qué conexión tiene eso con el origen de la guerra?",
+o:["La rivalidad imperialista fue un antecedente: los vencedores se quedaron con lo que Alemania les había disputado.","Las colonias habían pedido su independencia.","Alemania nunca tuvo colonias.","Las colonias se le entregaron a Rusia."],
+w:"Una de las causas fue la competencia colonial, con Alemania entrando tarde y con fuerza. El final de la guerra resolvió esa competencia a favor de los vencedores. La guerra empezó en parte por colonias y terminó redistribuyéndolas.",
+tr:["La guía dice que se repartieron entre los vencedores, no que se independizaran.","Sí tenía; por eso Versalles se las pudo quitar.","Rusia ya había salido de la guerra y no estaba entre los vencedores."],
+h:"Vuelve a los antecedentes de la guía. ¿Cuál tenía que ver con colonias, y quiénes competían en él?"},
+{id:"N13",d:"M",t:"co",q:"Versalles obligó a Alemania a entregar armamento y reducir su poder militar. ¿Qué antecedente de la guerra intentaba frenar esa medida?",
+o:["La carrera armamentista de la Paz Armada.","El imperialismo en Asia.","La revolución bolchevique.","La lucha por el voto femenino."],
+w:"Antes de 1914, cada potencia demostraba su poder con armas. Los vencedores quisieron cortar eso en el país que culparon de la guerra: si Alemania no puede armarse, no puede volver a amenazar. Es una medida pensada contra una causa.",
+tr:["Eso se resolvía con colonias, no con armas.","Eso ocurrió en Rusia y no se arreglaba desarmando a Alemania.","No tiene relación con el armamento alemán."],
+h:"¿Qué hacían las potencias antes de 1914 para mostrarse más fuertes que sus vecinas?"},
+{id:"N14",d:"M",t:"co",q:"Fue el presidente de Estados Unidos, Woodrow Wilson, quien propuso los 14 puntos y la Sociedad de las Naciones. ¿Por qué tiene sentido que la propuesta viniera de EE.UU. y no de una potencia europea?",
+o:["EE.UU. salió de la guerra con más peso internacional y sin la destrucción que sufrió Europa.","EE.UU. había peleado la guerra desde 1914.","EE.UU. era el país más culpable de la guerra.","Europa había desaparecido como continente."],
+w:"Al terminar la guerra, Europa estaba agotada y EE.UU. venía subiendo. El que tiene más peso propone las reglas. La guía lo dice: uno de los cambios fue el nuevo rol de EE.UU. en la política internacional.",
+tr:["Entró recién en 1917.","Versalles culpó a Alemania.","Europa quedó destruida, no desaparecida."],
+h:"¿Quién terminó la guerra más fuerte y quién más dañado? Cuando termina un conflicto, ¿quién suele proponer las reglas?"},
+{id:"N15",d:"M",t:"co",q:"En el siglo XIX muchos europeos creían que la ciencia y la industria llevaban siempre a algo mejor (la 'idea de progreso'). ¿Por qué la Primera Guerra golpeó esa idea?",
+o:["La misma industria y tecnología se usaron para matar a millones: el avance técnico no trajo un mundo mejor.","Porque la guerra detuvo todo avance tecnológico.","Porque Europa se quedó sin fábricas.","Porque la guerra fue tan corta que nadie la notó."],
+w:"Ametralladoras, armas químicas, submarinos, tanques: lo más avanzado de la técnica se usó para matar a más de 8 millones de personas. Si el progreso podía producir eso, ya no era obvio que el avance técnico significara avance humano.",
+tr:["Al revés: la guerra aceleró nuevas tecnologías bélicas.","Las fábricas trabajaron más que nunca, sobre todo las de armas.","Duró más de cuatro años."],
+h:"¿Para qué se usó la tecnología más avanzada de la época entre 1914 y 1918? ¿Eso encaja con 'el progreso siempre lleva a algo mejor'?"},
+{id:"N16",d:"F",t:"pa",q:"Varias potencias firman acuerdos de defensa: si atacan a una, las demás entran a la guerra. ¿Qué antecedente de la guerra es ese?",
+o:["El sistema de alianzas.","El imperialismo.","El nacionalismo.","La guerra de movimientos."],
+w:"Es el sistema de alianzas (Triple Alianza y Triple Entente). Su efecto es convertir un conflicto entre dos países en un conflicto entre bloques, como pasó en 1914.",
+tr:["El imperialismo es expansión territorial por recursos.","El nacionalismo es exaltar la identidad nacional.","La guerra de movimientos es la primera etapa de la guerra, no un antecedente."],
+h:"La definición dice 'si atacan a una, entran las demás'. ¿Cuál de estas opciones trata de compromisos entre países?"},
+{id:"N17",d:"M",t:"de",q:"Según la guía, ¿con qué hecho la guerra pasa a ser realmente mundial, y por qué ese y no otro?",
+o:["Con el ingreso de EE.UU. en 1917: la guerra llega a América y ya abarca todos los continentes.","Con el asesinato en Sarajevo, porque todos los países se enteraron.","Con el tratado de Brest-Litovsk, porque Rusia es muy grande.","Con la creación de la Sociedad de las Naciones."],
+w:"Antes de 1917 ya había colonias en África, países de Asia e islas de Oceanía metidos en la guerra. Faltaba América. Cuando EE.UU. entra, el último continente queda adentro. 'Mundial' es una cuestión de alcance geográfico.",
+tr:["Enterarse no es participar. En 1914 era un conflicto en los Balcanes.","Brest-Litovsk saca a un país; no suma continentes.","Eso es de la posguerra."],
+h:"'Mundial' es una palabra geográfica. Cuenta los continentes que ya estaban en guerra antes de 1917. ¿Cuál faltaba?"},
+{id:"N18",d:"M",t:"de",q:"En 1918 se rinden Bulgaria y Austria-Hungría, aliados de Alemania. ¿Por qué eso empeora la situación alemana?",
+o:["Queda prácticamente sola frente a una Entente reforzada por EE.UU.","Gana nuevos aliados.","Rusia vuelve a la guerra a su favor.","Recupera sus colonias."],
+w:"Las alianzas funcionan en ambos sentidos: así como arrastraron a todos a la guerra, cuando los aliados caen, el que queda carga solo con todo. El 11 de noviembre, Alemania se rinde.",
+tr:["Pierde aliados, no los gana.","Rusia ya había firmado la paz.","Las colonias las pierde en Versalles."],
+h:"Si tus compañeros de equipo abandonan el partido, ¿qué pasa con el peso que tienes que cargar tú?"},
+{id:"N19",d:"F",t:"co",q:"Austria-Hungría era un imperio que reunía a muchos pueblos distintos. Cuando desaparece tras la guerra, ¿qué pasa con su territorio?",
+o:["Surgen nuevos países en su lugar.","Todo el territorio pasa a Francia.","Lo ocupa Estados Unidos.","Se convierte en colonia de Japón."],
+w:"Un imperio de muchos pueblos se mantenía unido por la corona. Sin ella, los pueblos se separan. La guía lo dice: en lugar de los imperios surgieron nuevos países. Así se rediseña el mapa de Europa.",
+tr:["Francia recupera Alsacia y Lorena, no Austria-Hungría.","EE.UU. gana influencia, no territorio europeo.","Japón se expande en el Lejano Oriente, no en Europa."],
+h:"Si se cae lo que mantenía unidos a pueblos distintos, ¿qué es lo esperable que hagan esos pueblos?"},
+{id:"N20",d:"M",t:"im",q:"Los europeos controlaban los puertos comerciales de China sin haberla conquistado entera. ¿Por qué eso igual cuenta como imperialismo?",
+o:["Porque es una forma de controlar la economía y el poder de otro territorio fuera de Europa.","Porque solo es imperialismo si se conquista el territorio completo.","Porque China lo pidió.","No cuenta como imperialismo."],
+w:"Imperialismo no es solo plantar una bandera en todo el territorio. Controlar los puertos es controlar el comercio, y el comercio es poder. Por eso la guía dice que los ingleses adquirieron un gran poder comercial en la zona.",
+tr:["Si fuera así, controlar puertos no contaría, y la guía lo presenta como parte del dominio europeo.","La guía dice que China consideraba 'bárbaros' a los europeos.","La guía lo presenta como parte del dominio europeo en Asia."],
+h:"¿Qué le pasa a un país si otro controla por dónde entra y sale todo su comercio? ¿Es libre de verdad?"},
+{id:"N21",d:"M",t:"pa",q:"La guía dice que la paz antes de 1914 'no estaba exenta de conflictos', sobre todo en los Balcanes. ¿Por qué ese detalle es clave para entender cómo empezó la guerra?",
+o:["Porque la chispa salió justamente de esa zona de tensión: Sarajevo está en los Balcanes.","Porque los Balcanes eran la zona más pacífica de Europa.","Porque los Balcanes eran colonias británicas.","Porque ahí se realizó la Conferencia de Berlín."],
+w:"Una zona con conflictos sin resolver es donde un incidente puede encenderlo todo. Sarajevo está en los Balcanes. La causa inmediata no salió de cualquier parte: salió de la zona que ya estaba tensa.",
+tr:["La guía dice lo contrario.","La guía no menciona eso.","La Conferencia de Berlín se hizo en Berlín."],
+h:"¿Dónde queda Sarajevo? ¿Por qué un incendio parte más fácil donde ya hay humo?"},
+{id:"N22",d:"M",t:"de",q:"EE.UU. era neutral, pero reclamaba su derecho a la libre navegación. ¿Por qué el bloqueo naval alemán lo afectaba aunque no estuviera en guerra?",
+o:["Bloqueaba su comercio por mar y ponía en riesgo a sus ciudadanos que viajaban.","Porque el bloqueo era dentro del territorio de EE.UU.","Porque Alemania había invadido Bélgica.","Porque Rusia se lo pidió."],
+w:"Ser neutral no te aísla del mundo: tus barcos siguen navegando y tu gente sigue viajando. Un bloqueo que hunde barcos golpea tu comercio y a tus ciudadanos. El Lusitania es el ejemplo: un barco inglés con pasajeros estadounidenses.",
+tr:["El bloqueo era en el mar, en las rutas hacia Europa.","Eso hizo entrar a Inglaterra, no a EE.UU.","Rusia sale de la guerra justo cuando EE.UU. entra."],
+h:"Si eres neutral pero tus barcos y tu gente cruzan el océano, ¿te puede afectar una guerra que se pelea en ese océano?"},
+{id:"N23",d:"M",t:"de",q:"Las trincheras del Frente Occidental iban de Suiza hasta el Mar del Norte. ¿Por qué no se podían simplemente rodear?",
+o:["Cubrían todo el ancho del frente: en un extremo había un país neutral y en el otro el mar.","Porque eran de concreto armado.","Porque rodearlas estaba prohibido por el derecho internacional.","Porque estaban en África."],
+w:"Para rodear algo necesitas un borde libre. Esta línea partía en Suiza, país neutral, y terminaba en el mar. No había flanco por donde pasar. La única opción era atravesarla de frente, contra ametralladoras.",
+tr:["La guía no dice eso. El problema es la extensión, no el material.","Alemania ya había violado la neutralidad de Bélgica. La razón es geográfica.","Estaban en Europa, paralelas a la frontera franco-alemana."],
+h:"¿Qué había en cada extremo de esa línea? ¿Se puede pasar por ahí?"},
+{id:"N24",d:"F",t:"de",q:"Inglaterra llevó soldados de la India a los campos de batalla. ¿Qué le permitía eso?",
+o:["Sumar población de su imperio a un ejército que perdía hombres en una guerra larga.","Ganar la guerra en 1914.","Cumplir con la Conferencia de Berlín.","Evitar que la guerra fuera mundial."],
+w:"En una guerra de desgaste, los hombres se acaban. Un imperio le da a su metrópolis una reserva enorme de población. Ese es un efecto concreto del imperialismo en la guerra, y una razón de su alcance mundial.",
+tr:["La guerra duró hasta 1918.","La Conferencia de Berlín fue sobre África, en 1885.","Al contrario: sumar colonias hacía la guerra más mundial."],
+h:"En una guerra de desgaste, ¿qué se va acabando? ¿Dónde más tenía gente Inglaterra, aparte de su isla?"},
+{id:"N25",d:"M",t:"co",q:"Tras Versalles, Alemania debe pagar indemnizaciones, pierde sus colonias y tiene que reducir su poder militar. ¿Qué efecto combinado es esperable sobre su economía?",
+o:["Queda debilitada: pierde fuentes de ingreso justo cuando tiene que pagar más.","Se fortalece, porque ya no gasta en colonias.","No cambia nada.","Se vuelve la economía más fuerte de Europa."],
+w:"Suma y resta: le quitan cosas que producían (colonias, industria militar) y al mismo tiempo le exigen pagar. Menos entradas y más salidas debilitan cualquier economía.",
+tr:["Las colonias le daban materias primas y mercados; perderlas no es un ahorro.","Tres sanciones de golpe no dejan todo igual.","La guía describe sanciones severas, no beneficios."],
+h:"Piensa en las cuentas de una casa: si te quitan parte de lo que te genera plata y al mismo tiempo te cobran una deuda grande, ¿cómo quedas?"},
+{id:"N26",d:"F",t:"ci",q:"La guía dice que, tras el asesinato, Austria-Hungría 'vio la oportunidad'. ¿Oportunidad de qué?",
+o:["De anexar Serbia, usando el asesinato como justificación.","De aliarse con Serbia contra Rusia.","De firmar la paz con Francia.","De recuperar Alsacia y Lorena."],
+w:"Una 'oportunidad' supone que ya querías algo. Austria-Hungría ya quería avanzar sobre Serbia; el asesinato le dio el motivo para hacerlo. Diferencia clave: el asesinato es la causa inmediata, pero el interés venía de antes.",
+tr:["Le declaró la guerra a Serbia, no se alió con ella.","La guía no habla de eso.","Ese es el interés de Francia."],
+h:"Si alguien 've la oportunidad', es porque ya quería algo desde antes. ¿Qué quería Austria-Hungría con Serbia?"},
+{id:"N27",d:"M",t:"na",q:"Alsacia y Lorena aparecen dos veces en la guía: entre los antecedentes y en Versalles. ¿Qué te dice eso?",
+o:["Eran una causa de rivalidad antes de la guerra, y la guerra resolvió esa disputa a favor de Francia.","Que eran colonias africanas.","Que fueron la causa inmediata de la guerra.","Que Alemania se las quedó en Versalles."],
+w:"Mirar dónde se repite un tema es una forma de ver causas y consecuencias juntas. Francia las perdió en 1871 y las quería de vuelta (antecedente). Versalles se las devolvió (consecuencia). Lo que partió como herida nacionalista terminó como premio para el vencedor.",
+tr:["Son territorios europeos, entre Francia y Alemania.","La causa inmediata fue el asesinato en Sarajevo.","Al revés: Alemania tuvo que devolvérselas a Francia."],
+h:"¿Qué papel juegan al comienzo de la guía y qué papel juegan al final? ¿Quién las tenía y quién se quedó con ellas?"},
+{id:"N28",d:"F",t:"co",q:"Antes de 1914, Europa era el centro económico del mundo. ¿Por qué la guerra cambió eso?",
+o:["La guerra se peleó en su territorio y la dejó destruida y sin su poder económico.","Porque Europa perdió una guerra contra Asia.","Porque las potencias europeas se fueron a vivir a EE.UU.","Porque la Sociedad de las Naciones prohibió la industria europea."],
+w:"Cuatro años de destrucción en tu propio territorio, millones de muertos y fábricas dedicadas a armas tienen un costo. La guía lo llama el fin de la hegemonía (el dominio) europea.",
+tr:["La guerra fue principalmente entre potencias europeas, no contra Asia.","La guía no dice eso.","Su objetivo era la paz, no prohibir industrias."],
+h:"¿Dónde se pelearon la mayoría de las batallas? ¿Qué le pasa a un lugar donde se pelea durante cuatro años?"},
+{id:"N29",d:"M",t:"de",q:"La guía dice que EE.UU. declaró la guerra 'pretextando' el hundimiento del Lusitania. ¿Qué sugiere la palabra 'pretexto'?",
+o:["Que el Lusitania fue la justificación pública, pero había razones de fondo, como el bloqueo alemán a la navegación.","Que el Lusitania nunca se hundió.","Que EE.UU. entró a la guerra por error.","Que EE.UU. en realidad apoyaba a Alemania."],
+w:"Un pretexto es una razón que se usa para justificar una decisión que tiene otros motivos. Detrás estaba el bloqueo naval alemán, que violaba la libre navegación. Dato extra: el Lusitania se hundió en 1915 y EE.UU. entró en 1917, así que no fue una reacción inmediata.",
+tr:["La guía dice que se hundió. Pretexto no significa que sea falso.","Una decisión del Congreso, después de meses de relaciones rotas, no es un error.","Le declaró la guerra a Alemania."],
+h:"¿Qué significa poner un 'pretexto' en la vida diaria? Según la guía, ¿qué otro problema tenía EE.UU. con Alemania?"},
+{id:"N30",d:"M",t:"na",q:"La guía dice que el nacionalismo existía desde la Revolución Francesa. ¿Por qué es útil saber que venía de antes y no que apareció en 1914?",
+o:["Muestra que la guerra no salió de la nada: venía de tensiones acumuladas durante más de un siglo.","Significa que la Revolución Francesa causó directamente la Primera Guerra.","Demuestra que Francia es la culpable de la guerra.","No es útil; es solo un dato."],
+w:"La introducción de la guía lo plantea: los hechos no ocurren 'porque sí'. Saber que el nacionalismo venía creciendo desde fines del siglo XVIII muestra que 1914 fue el resultado de algo largo. Ojo con el salto: que algo empiece antes no lo vuelve causa directa de todo lo que viene después.",
+tr:["Hay más de cien años y muchos eslabones entre una y otra. Un origen lejano no es una causa directa.","Esa conclusión no está en la guía, y confunde origen con culpa.","Ver cómo se acumulan las causas es justamente el punto de la guía."],
+h:"¿Puede aparecer una guerra mundial de un día para otro? ¿Qué te dice que este sentimiento llevara más de un siglo creciendo?"}
+];
+
+const BYID = {}; [...R1, ...POOL].forEach(q => BYID[q.id] = q);
+const RANK = {F:0, M:1, D:2};
+const KEYS = ["A","B","C","D"];
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mk(id, rep){ return {id, rep:!!rep, order:shuffle([0,1,2,3]), first:null, tries:[], hint:false, done:false, revealed:false, why:false}; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function nota(ok, tot){ if(!tot) return 1; const p = ok/tot; const n = p < 0.6 ? 1 + 3*(p/0.6) : 4 + 3*((p-0.6)/0.4); return Math.round(n*10)/10; }
+function fmt(n){ return n.toFixed(1).replace(".", ","); }
+function band(n){ return n >= 5.5 ? "good" : n >= 4 ? "mid" : "low"; }
+
+let S;
+function fresh(){ return {screen:"start", round:1, list:[], i:0, r1:null}; }
+
+function startRound1(){
+  const by = d => shuffle(R1.filter(q => q.d === d).map(q => mk(q.id)));
+  S.round = 1; S.list = [...by("F"), ...by("M"), ...by("D")]; S.i = 0; S.screen = "play"; render(true);
+}
+function startRound2(){
+  S.r1 = S.list.map(it => ({id:it.id, ok:it.first}));
+  const wrong = S.r1.filter(r => !r.ok).map(r => mk(r.id, true));
+  const fresh = shuffle(POOL).slice(0, 30 - wrong.length).map(q => mk(q.id));
+  const all = shuffle([...wrong, ...fresh]).sort((a,b) => RANK[BYID[a.id].d] - RANK[BYID[b.id].d]);
+  S.round = 2; S.list = all; S.i = 0; S.screen = "play"; render(true);
+}
+
+function answer(k){
+  const it = S.list[S.i]; if(!it || it.done || it.tries.includes(k)) return;
+  it.tries.push(k);
+  const ok = k === 0;
+  if(S.round === 1){ it.first = ok; it.done = true; }
+  else if(it.tries.length === 1){ it.first = ok; if(ok) it.done = true; }
+  else { it.done = true; if(!ok) it.revealed = true; }
+  render();
+}
+function next(){
+  if(S.i < S.list.length - 1){ S.i++; render(true); }
+  else { S.screen = S.round === 1 ? "end1" : "end2"; render(true); }
+}
+
+function track(){
+  return `<div class="track" aria-hidden="true">${S.list.map((it, n) => {
+    let c = "";
+    if(it.done || it.tries.length){ c = it.first ? "ok" : (it.done && it.tries.length === 2 && it.tries[1] === 0) ? "rec" : "bad"; }
+    if(n === S.i && !it.done) c = "cur";
+    return `<div class="cell ${c}"></div>`;
+  }).join("")}</div>`;
+}
+
+function playView(){
+  const it = S.list[S.i], q = BYID[it.id], r2 = S.round === 2;
+  const last = it.tries[it.tries.length - 1];
+  const showOk = it.done && (it.tries.includes(0) || it.revealed);
+  const opts = it.order.map((k, n) => {
+    let cls = "", dis = it.done;
+    if(it.tries.includes(k) && k !== 0){ cls = "bad"; dis = true; }
+    if(k === 0 && showOk) cls = "ok";
+    if(it.done && !cls) cls = "dim";
+    return `<button class="opt ${cls}" id="opt-${n}" data-k="${k}" ${dis ? "disabled" : ""}><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`;
+  }).join("");
+
+  let hint = "";
+  if(r2){
+    hint = it.hint || (it.done && it.revealed)
+      ? `<div class="hint"><span class="label">Pista</span><p>${esc(q.h)}</p></div>`
+      : (!it.done ? `<button class="btn hintbtn" id="hintbtn">Mostrar pista</button>` : "");
+  }
+
+  let fb = "";
+  if(it.tries.length){
+    const trap = last !== 0 ? `<p><strong>Por qué no:</strong> ${esc(q.tr[last-1])}</p>` : "";
+    const whyBlock = it.why ? `<div class="why"><p>${esc(q.w)}</p></div>`
+      : `<p>Antes de seguir: explícale en voz alta a tu papá por qué es esa. Un acierto sin el porqué no cuenta.</p><button class="btn ghost" id="whybtn">Ya lo expliqué, ver el razonamiento</button>`;
+    if(last === 0){
+      fb = `<div class="fb ok"><span class="verdict">${it.tries.length === 1 ? "Correcto" : "Ahora sí"}</span>${whyBlock}</div>`;
+    } else if(!r2){
+      fb = `<div class="fb bad"><span class="verdict">No es esa</span>${trap}<p class="muted">No te doy la correcta todavía: esta pregunta vuelve en la ronda 2, con pista.</p></div>`;
+    } else if(!it.done){
+      fb = `<div class="fb bad"><span class="verdict">No es esa</span>${trap}<p class="muted">Te queda un intento.${it.hint ? "" : " Si quieres, abre la pista antes."}</p></div>`;
+    } else {
+      fb = `<div class="fb bad"><span class="verdict">Tampoco</span>${trap}<div class="why"><p><strong>La respuesta:</strong> ${esc(q.o[0])}</p><p style="margin-top:8px">${esc(q.w)}</p></div></div>`;
+    }
+  }
+
+  const canNext = it.done && (it.tries[it.tries.length-1] !== 0 || it.why);
+  return `
+  <div class="hud">
+    <div><div class="label">Ronda ${S.round} · ${TOP[q.t]}</div><div class="count">${String(S.i+1).padStart(2,"0")}/${S.list.length}</div></div>
+    <div class="badges">${it.rep ? `<span class="badge rep">Revancha</span>` : ""}<span class="badge ${q.d}">${DIF[q.d]}</span></div>
+  </div>
+  ${track()}
+  <section class="panel enter">
+    <p class="q">${esc(q.q)}</p>
+    ${hint}
+    <div class="opts">${opts}</div>
+    ${fb}
+    ${canNext ? `<button class="btn" id="nextbtn">${S.i < S.list.length-1 ? "Siguiente" : "Ver resultado"}</button>` : ""}
+  </section>`;
+}
+
+function startView(){
+  return `
+  <section class="panel enter">
+    <span class="stamp">Despacho urgente · 1914</span>
+    <h1>Cadena de 1914</h1>
+    <p>Imperialismo, nacionalismo, alianzas, Paz Armada y la Primera Guerra Mundial. Acá no se gana recordando fechas: se gana entendiendo qué empujó a qué.</p>
+    <ul class="rules">
+      <li><span>30</span><span>preguntas: 10 fáciles, 10 medias y 10 difíciles, en ese orden.</span></li>
+      <li><span>0</span><span>pistas en esta ronda. Respondes con lo que sabes.</span></li>
+      <li><span>?</span><span>Si aciertas, antes de ver la explicación le cuentas a tu papá por qué. Si fallas, te digo dónde se cayó el razonamiento, pero no la respuesta.</span></li>
+      <li><span>2</span><span>Las que falles vuelven en una segunda ronda, mezcladas con preguntas nuevas y con pista disponible.</span></li>
+    </ul>
+    <p class="muted">Nota en escala de 1,0 a 7,0, con 60% de exigencia para el 4,0. Teclado: 1 a 4 para responder, Enter para seguir.</p>
+    <button class="btn" id="go1">Empezar</button>
+  </section>`;
+}
+
+function diffBars(list){
+  return `<div class="bars">${["F","M","D"].map(d => {
+    const xs = list.filter(it => BYID[it.id].d === d); if(!xs.length) return "";
+    const ok = xs.filter(it => it.first).length, pct = Math.round(ok / xs.length * 100);
+    const col = pct >= 80 ? "var(--ok)" : pct >= 60 ? "var(--khaki)" : "var(--bad)";
+    return `<div class="bar"><span class="label">${DIF[d]}</span><div class="meter"><div class="fill" style="width:${pct}%;background:${col}"></div></div><span class="n">${ok}/${xs.length}</span></div>`;
+  }).join("")}</div>`;
+}
+
+function end1View(){
+  const ok = S.list.filter(it => it.first).length, wrong = 30 - ok, n = nota(ok, 30);
+  let msg;
+  if(wrong === 0) msg = "Treinta de treinta. Esto ya no es suerte: entendiste la cadena. La ronda 2 trae 30 preguntas nuevas para ver si la lógica aguanta con otros ejemplos.";
+  else if(ok >= 24) msg = `Base sólida. Las ${wrong} que fallaste no se van: vuelven en la ronda 2, ahora con un botón de pista que te hace pensar, no que te sopla la respuesta. Sácalas razonando y la cadena queda completa.`;
+  else if(ok >= 18) msg = `Pasaste, y ya sabes exactamente en qué te equivocaste. Las ${wrong} que fallaste vuelven en la ronda 2 con pista disponible. Ahí está la nota que te falta.`;
+  else msg = `Hoy la guía ganó el primer round. Pero ya viste dónde se cae tu razonamiento en cada error, y eso es justo lo que se necesita para la revancha. Las ${wrong} que fallaste vuelven en la ronda 2, con pistas.`;
+  const nuevas = 30 - wrong;
+  return `
+  <section class="panel enter">
+    <span class="label">Fin de la ronda 1</span>
+    <h1>${ok} de 30</h1>
+    <div class="stats">
+      <div class="stat"><span class="label">Nota</span><span class="v ${band(n)}">${fmt(n)}</span></div>
+      <div class="stat"><span class="label">Vuelven</span><span class="v mid">${wrong}</span></div>
+      <div class="stat"><span class="label">Nuevas</span><span class="v">${nuevas}</span></div>
+    </div>
+    ${diffBars(S.list)}
+    <p>${msg}</p>
+    <button class="btn" id="go2">Ronda 2: ${wrong ? `${wrong} revancha${wrong>1?"s":""} + ${nuevas} nuevas` : "30 nuevas"}</button>
+  </section>`;
+}
+
+function end2View(){
+  const L = S.list, ok = L.filter(it => it.first).length, rec = L.filter(it => !it.first && it.tries[1] === 0).length;
+  const hints = L.filter(it => it.hint).length, n2 = nota(ok, L.length);
+  const r1ok = S.r1.filter(r => r.ok).length, n1 = nota(r1ok, 30);
+  const reps = L.filter(it => it.rep), repOk = reps.filter(it => it.first || it.tries[1] === 0).length;
+  const T = {}; Object.keys(TOP).forEach(t => T[t] = {ok:0, tot:0});
+  S.r1.forEach(r => { const t = BYID[r.id].t; T[t].tot++; if(r.ok) T[t].ok++; });
+  L.forEach(it => { const t = BYID[it.id].t; T[t].tot++; if(it.first) T[t].ok++; });
+  const ranked = Object.keys(T).filter(t => T[t].tot).map(t => ({t, r:T[t].ok / T[t].tot})).sort((a,b) => b.r - a.r);
+  const solid = ranked.filter(x => x.r >= 0.8).slice(0,3).map(x => TOP[x.t]);
+  const weak = ranked.filter(x => x.r < 0.7).reverse().slice(0,2).map(x => TOP[x.t]);
+  const solidTxt = solid.length ? solid.join(", ") : `${TOP[ranked[0].t]} es lo más firme, aunque todavía no al nivel de darlo por cerrado`;
+  const weakTxt = weak.length ? `${weak.join(" y ")}: armar la cadena causa → consecuencia en voz alta, sin mirar la guía.` : "nada urgente. La próxima vez, subir a contrafactuales más difíciles para ponerlo a prueba.";
+  return `
+  <section class="panel enter">
+    <span class="label">Fin de la ronda 2</span>
+    <h1>${ok} de ${L.length} a la primera</h1>
+    <div class="stats">
+      <div class="stat"><span class="label">Nota ronda 1</span><span class="v ${band(n1)}">${fmt(n1)}</span></div>
+      <div class="stat"><span class="label">Nota ronda 2</span><span class="v ${band(n2)}">${fmt(n2)}</span></div>
+      <div class="stat"><span class="label">Al 2º intento</span><span class="v mid">${rec}</span></div>
+      <div class="stat"><span class="label">Con pista</span><span class="v">${hints}</span></div>
+    </div>
+    ${reps.length ? `<p>Revanchas: sacaste ${repOk} de las ${reps.length} que habías fallado en la ronda 1.</p>` : ""}
+    ${diffBars(L)}
+    <div class="close">
+      <p class="s"><strong>Quedó sólido:</strong> ${esc(solidTxt)}.</p>
+      <p class="r"><strong>Conviene retomar:</strong> ${esc(weakTxt)}</p>
+    </div>
+    <button class="btn ghost" id="again">Empezar de cero</button>
+  </section>`;
+}
+
+function render(scroll){
+  const app = document.getElementById("app");
+  const v = S.screen === "start" ? startView() : S.screen === "play" ? playView() : S.screen === "end1" ? end1View() : end2View();
+  app.innerHTML = v + `<p class="foot">Guía: Imperialismo siglo XIX y I Guerra Mundial · 1° Medio</p>`;
+  const on = (id, fn) => { const el = document.getElementById(id); if(el) el.addEventListener("click", fn); };
+  on("go1", startRound1); on("go2", startRound2); on("nextbtn", next);
+  on("again", () => { S = fresh(); render(true); });
+  on("hintbtn", () => { S.list[S.i].hint = true; render(); });
+  on("whybtn", () => { S.list[S.i].why = true; render(); });
+  app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => answer(+b.dataset.k)));
+  if(scroll) window.scrollTo({top:0});
+  const nb = document.getElementById("nextbtn"); if(nb && !scroll) nb.focus({preventScroll:false});
+}
+
+document.addEventListener("keydown", e => {
+  if(!S || S.screen !== "play") return;
+  const it = S.list[S.i];
+  if(["1","2","3","4"].includes(e.key) && !it.done){ answer(it.order[+e.key - 1]); }
+  else if(e.key === "Enter" && document.getElementById("nextbtn") && document.activeElement?.id !== "nextbtn"){ e.preventDefault(); next(); }
+});
+
+function start(data){ S = (data && data.S) ? data.S : fresh(); render(); }
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

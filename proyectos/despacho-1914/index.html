@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despacho 1914 — Rodas Works</title>
+<meta name="description" content="Despacho 1914. Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="Rodas Works">
+<meta property="og:title" content="Despacho 1914 — Rodas Works">
+<meta property="og:description" content="Despacho 1914. Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.">
+<meta property="og:url" content="https://rodasworks.github.io/proyectos/despacho-1914/">
+<meta property="og:image" content="https://rodasworks.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Rodas Works junto al titular del portafolio.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body class="caso" style="--fondo:#3A2A1C;--tinta:#E9C46A">
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="sitio">
+  <a class="marca" href="../../" aria-label="Rodas Works, inicio">
+    <span class="marca-oscura"><img class="marca-rw" src="../../assets/img/rodasworks-rw.png" alt="" width="240" height="107"><img class="marca-nombre" src="../../assets/img/rodasworks-wordmark.png" alt="" width="640" height="92"></span>
+    <span class="marca-blanca"><img class="marca-rw" src="../../assets/img/rodasworks-rw-blanco.png" alt="" width="240" height="107"><img class="marca-nombre" src="../../assets/img/rodasworks-wordmark-blanco.png" alt="" width="640" height="92"></span>
+  </a>
+  <nav aria-label="Principal">
+    <a href="../../#proyectos">Proyectos</a>
+    <a href="../../#sobre-mi">Sobre mí</a>
+    <a href="../../#contacto">Contacto</a>
+  </nav>
+</header>
+<main id="contenido">
+  <header class="caso-cabecera">
+    <p class="caso-categoria"><a href="../../#apoyo-escolar">Apoyo escolar</a></p>
+    <h1 style="view-transition-name:t-despacho-1914">Despacho 1914</h1>
+    <p class="caso-resumen">Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.</p>
+    <p class="caso-enlaces"><a class="boton" href="../../juegos/despacho-1914/">Jugar Despacho 1914</a><a class="boton boton-secundario" href="../../juegos/cadena-1914/">Probar el quiz Cadena de 1914</a></p>
+  </header>
+  <figure class="caso-portada"><img src="../../assets/proyectos/despacho-1914/portada.webp" alt="Portada de Despacho 1914: un despacho en pixel art con un consejero en la puerta y los objetos del escritorio." width="1600" height="900" fetchpriority="high" decoding="async"></figure>
+
+  <dl class="ficha">
+    <div><dt>Cliente</dt><dd>Proyecto personal, para mi hijo que cursa 1° medio</dd></div>
+    <div><dt>Año</dt><dd>2026</dd></div>
+    <div><dt>Mi rol</dt><dd>Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo</dd></div>
+    <div><dt>Cómo se hizo</dt><dd>Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.</dd></div>
+    <div><dt>Categoría</dt><dd>Apoyo escolar</dd></div>
+  </dl>
+
+  <div class="caso-cuerpo">
+    <section class="bloque" aria-labelledby="s0-titulo">
+      <h2 id="s0-titulo">El problema</h2>
+      <div class="bloque-texto">
+        <p>La guía de Historia tenía todo: imperialismo, Paz Armada, Sarajevo, trincheras, Versalles. El problema era cómo se estudiaba: fechas, nombres y listas para repetir en la prueba.</p>
+        <p>Yo quería otra cosa: que entendiera por qué cada país hizo lo que hizo y cómo una decisión empujó a la siguiente. Eso no se memoriza. Se entiende o no se entiende.</p>
+        
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s1-titulo">
+      <h2 id="s1-titulo">Qué hice</h2>
+      <div class="bloque-texto">
+        <p>Dos piezas que se juegan en el navegador. Primero, «Cadena de 1914», un quiz de 30 preguntas de causa y efecto: si se equivoca, le explica dónde se le cayó el razonamiento, pero no le da la respuesta, y si acierta, tiene que explicar el porqué antes de seguir.</p>
+        <p>Esa regla me mostró que acertar no siempre es entender, y de ahí salió el juego. En «Despacho 1914» es el encargado de relaciones exteriores de ocho países, de Austria-Hungría a la Francia de Versalles. Le llega un telegrama, revisa su libreta, sus tratados y un mapa de 1914, y decide. Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!». Si acierta, el jefe del país le pregunta por qué.</p>
+        
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s2-titulo">
+      <h2 id="s2-titulo">Decisiones de diseño</h2>
+      <div class="bloque-texto">
+        
+        <ul>
+          <li>La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque lo evalúan con la guía del colegio.</li>
+          <li>«Coherente» en vez de «correcto»: entender una decisión no es aplaudirla.</li>
+          <li>Tres opciones por pregunta, y cada dato del escritorio se usa en la decisión o en el argumento. Si no se usa, se saca.</li>
+          <li>Cada despacho toma los colores de la bandera de su país, para saber dónde estás con solo mirar.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s3-titulo">
+      <h2 id="s3-titulo">Cómo llegó a verse así</h2>
+      <div class="bloque-texto">
+        <p>La primera versión funcionaba, pero parecía un formulario. La rehice en primera persona tomando como referencia el escritorio de Papers, Please: cada documento con su propio diseño, un consejero de 48 × 48 píxeles con dos caras y un mapa de Europa con las fronteras reales de 1914.</p>
+        
+      </div>
+    </section>
+    
+  </div>
+
+  <section class="galeria" aria-label="Imágenes del proyecto">
+      <figure class="foto ancha">
+        <span class="foto-marco"><img src="../../assets/proyectos/despacho-1914/telegrama.webp" alt="" width="1920" height="1050" loading="lazy" decoding="async"></span>
+        <figcaption>Llega el telegrama de Sarajevo y el consejero entra por la puerta.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.8182"><img src="../../assets/proyectos/despacho-1914/pero-senor.webp" alt="" width="1280" height="700" loading="lazy" decoding="async"></span>
+        <figcaption>Una decisión que no calza: el consejero explica la consecuencia y marca qué documento revisar.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.8182"><img src="../../assets/proyectos/despacho-1914/consejero.webp" alt="" width="1200" height="660" loading="lazy" decoding="async"></span>
+        <figcaption>El consejero, en 48 × 48 píxeles, con sus dos caras.</figcaption>
+      </figure>
+      <figure class="foto ancha">
+        <span class="foto-marco"><img src="../../assets/proyectos/despacho-1914/escritorios.webp" alt="" width="2000" height="1071" loading="lazy" decoding="async"></span>
+        <figcaption>Una habitación por país: mismas formas, colores de cada bandera.</figcaption>
+      </figure>
+      <figure class="foto ancha">
+        <span class="foto-marco"><img src="../../assets/proyectos/despacho-1914/documentos.webp" alt="" width="2000" height="1166" loading="lazy" decoding="async"></span>
+        <figcaption>Cada documento tiene su propio diseño: telegrama, libreta, tratados y mapa.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.1765"><img src="../../assets/proyectos/despacho-1914/domino.webp" alt="" width="1280" height="1088" loading="lazy" decoding="async"></span>
+        <figcaption>Al final, las ocho fichas del dominó caen en orden.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.1765"><img src="../../assets/proyectos/despacho-1914/celular.webp" alt="" width="1290" height="904" loading="lazy" decoding="async"></span>
+        <figcaption>También se juega en el celular.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.9557"><img src="../../assets/proyectos/despacho-1914/quiz-inicio.webp" alt="" width="1100" height="854" loading="lazy" decoding="async"></span>
+        <figcaption>«Cadena de 1914»: 30 preguntas de causa y efecto.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.9557"><img src="../../assets/proyectos/despacho-1914/quiz-error.webp" alt="" width="1100" height="1151" loading="lazy" decoding="async"></span>
+        <figcaption>Si se equivoca, sabe dónde falló su razonamiento, pero no ve la respuesta.</figcaption>
+      </figure>
+  </section>
+
+  <nav class="siguiente" aria-label="Siguiente proyecto">
+    <a href="../juego-de-las-puertas/">
+      <span class="siguiente-label">Siguiente proyecto</span>
+      <span class="siguiente-nombre">El juego de las puertas</span>
+    </a>
+  </nav>
+</main>
+<footer class="pie">
+  <p>Rodas Works, Santiago de Chile. 2026.</p>
+</footer>
+</body>
+</html>

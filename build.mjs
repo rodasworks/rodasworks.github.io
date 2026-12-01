@@ -92,6 +92,15 @@ const icono = (slug) =>
     ? `<svg class="saltos-icono" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${iconos[slug]}</svg>`
     : "";
 
+// Íconos de herramientas en Sobre mí (Lucide, licencia ISC): pen-tool, megaphone, sparkles
+const svgHerr = (d) =>
+  `<svg class="herr-icono" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const iconoHerr = {
+  diseno: svgHerr('<path d="m18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/>'),
+  marketing: svgHerr('<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>'),
+  ia: svgHerr('<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>'),
+};
+
 const saltos = `<nav class="saltos" aria-label="Categorías">
   ${conProyectos.map((c) => `<a href="#${c.slug}">${icono(c.slug)}${esc(c.nombre)} <span class="n">${c.lista.length}</span></a>`).join("\n  ")}
 </nav>`;
@@ -164,9 +173,9 @@ ${cabeceraSitio("./")}
       <p><a class="boton boton-descarga" href="./assets/cv/CV-Patricio-Rodas.pdf" download><span class="boton-texto">Descargar CV (PDF)</span><svg class="boton-icono" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></a></p>
     </div>
     <dl class="herramientas">
-      <div><dt>Diseño</dt><dd>Illustrator, Photoshop, InDesign, After Effects, Blender</dd></div>
-      <div><dt>Marketing</dt><dd>Meta Ads, Google Ads, Klaviyo, Shopify</dd></div>
-      <div><dt>IA</dt><dd>Higgsfield y Magnific, con modelos como Seedream, Nano Banana y Seedance</dd></div>
+      <div><dt>${iconoHerr.diseno}Diseño</dt><dd>Illustrator, Photoshop, InDesign, After Effects, Blender</dd></div>
+      <div><dt>${iconoHerr.marketing}Marketing</dt><dd>Meta Ads, Google Ads, Klaviyo, Shopify</dd></div>
+      <div><dt>${iconoHerr.ia}IA</dt><dd>Higgsfield y Magnific, con modelos como Seedream, Nano Banana y Seedance</dd></div>
     </dl>
   </section>
 

@@ -20,7 +20,7 @@ const plano = (s) => (/^pendiente/i.test(String(s)) ? "" : String(s));
 // Texto con fuentes opcionales: "texto" o { t: "texto", f: [[nombre, url], ...] }
 const rico = (x) =>
   typeof x === "string"
-    ? esc(x)
+    ? txt(x)
     : `${esc(x.t)}${x.f?.length ? ` <span class="fuentes">(${x.f.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("; ")})</span>` : ""}`;
 
 const ytImg = (id, t = "maxresdefault") => `https://i.ytimg.com/vi/${id}/${t}.jpg`;

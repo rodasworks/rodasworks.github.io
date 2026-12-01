@@ -224,7 +224,14 @@ const pagina = (p, i) => {
   const medias = p.imagenes.filter((i) => i.formato === "media");
   const galeria = p.imagenes
     .map((img) =>
-      img.src
+      img.titulo
+        ? `<h2 class="galeria-titulo">${esc(img.titulo)}</h2>`
+        : img.video
+        ? `<figure class="foto video">
+        <span class="foto-marco"><video controls playsinline preload="none" poster="${carpeta}${img.poster}" width="${img.ancho}" height="${img.alto}" aria-label="${esc(img.alt ?? "")}"><source src="${carpeta}${img.video}" type="video/mp4"></video></span>
+        ${img.pie ? `<figcaption>${esc(img.pie)}</figcaption>` : ""}
+      </figure>`
+        : img.src
         ? `<figure class="foto ${img.formato}">
         <span class="foto-marco"${proporcion(img, medias.indexOf(img), medias)}><img src="${carpeta}${img.src}" alt="${esc(img.alt ?? "")}" width="${img.ancho}" height="${img.alto}" loading="lazy" decoding="async"></span>
         ${img.pie ? `<figcaption>${esc(img.pie)}</figcaption>` : ""}

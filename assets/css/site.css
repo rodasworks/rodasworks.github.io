@@ -1595,3 +1595,28 @@ a:hover {
   height: 1.35rem;
   color: var(--azul);
 }
+
+/* Galería: subtítulos entre grupos de imágenes y video */
+.galeria-titulo {
+  grid-column: 1 / -1;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  font-size: var(--t-1);
+  font-weight: 600;
+}
+.galeria-titulo:first-child {
+  margin-top: 0;
+}
+.foto.video .foto-marco {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.foto.video video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(80vh, 44rem);
+  border-radius: 0.5rem;
+  background: #000;
+}

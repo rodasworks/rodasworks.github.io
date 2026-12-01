@@ -286,6 +286,8 @@ const pagina = (p, i) => {
     ["Cliente", p.cliente],
     p.paraQuien && ["Para quién", p.paraQuien],
     ["Año", p.anio],
+    p.publicado && ["Publicado", p.publicado],
+    p.duracion && ["Duración", p.duracion],
     ["Mi rol", p.rol],
     p.comoSeHizo && ["Cómo se hizo", p.comoSeHizo],
   ]

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Planta — Rodas Works</title>
+<meta name="description" content="La Planta. Un juego de química donde balanceas ecuaciones para cumplir los pedidos de una planta.">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="Rodas Works">
+<meta property="og:title" content="La Planta — Rodas Works">
+<meta property="og:description" content="La Planta. Un juego de química donde balanceas ecuaciones para cumplir los pedidos de una planta.">
+<meta property="og:url" content="https://rodasworks.github.io/proyectos/la-planta/">
+<meta property="og:image" content="https://rodasworks.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Rodas Works junto al titular del portafolio.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body class="caso" style="--fondo:#14181D;--tinta:#2FD8EE">
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="sitio">
+  <a class="marca" href="../../" aria-label="Rodas Works, inicio">
+    <span class="marca-oscura"><img class="marca-rw" src="../../assets/img/rodasworks-rw.png" alt="" width="240" height="107"><img class="marca-nombre" src="../../assets/img/rodasworks-wordmark.png" alt="" width="640" height="92"></span>
+    <span class="marca-blanca"><img class="marca-rw" src="../../assets/img/rodasworks-rw-blanco.png" alt="" width="240" height="107"><img class="marca-nombre" src="../../assets/img/rodasworks-wordmark-blanco.png" alt="" width="640" height="92"></span>
+  </a>
+  <nav aria-label="Principal">
+    <a href="../../#proyectos">Proyectos</a>
+    <a href="../../#sobre-mi">Sobre mí</a>
+    <a href="../../#contacto">Contacto</a>
+  </nav>
+</header>
+<main id="contenido">
+  <header class="caso-cabecera">
+    <p class="caso-categoria"><a href="../../#apoyo-escolar">Apoyo escolar</a></p>
+    <h1 style="view-transition-name:t-la-planta">La Planta</h1>
+    <p class="caso-resumen">Un juego de química donde balanceas ecuaciones para cumplir los pedidos de una planta.</p>
+    <p class="caso-enlaces"><a class="boton" href="../../juegos/la-planta/">Jugar La Planta</a></p>
+  </header>
+  <figure class="caso-portada"><img src="../../assets/proyectos/la-planta/portada.webp" alt="La Planta: panel de control con la ecuación 2Fe + 3O₂ → Fe₂O₃, botones para ajustar coeficientes, una balanza inclinada y la tabla de conteo de átomos." width="1520" height="950" fetchpriority="high" decoding="async"></figure>
+
+  <dl class="ficha">
+    <div><dt>Cliente</dt><dd>Apoyo escolar para estudiante de 1° medio</dd></div>
+    <div><dt>Año</dt><dd>2026</dd></div>
+    <div><dt>Mi rol</dt><dd>Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo</dd></div>
+    <div><dt>Cómo se hizo</dt><dd>Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.</dd></div>
+    <div><dt>Categoría</dt><dd>Apoyo escolar</dd></div>
+  </dl>
+
+  <div class="caso-cuerpo">
+    <section class="bloque" aria-labelledby="s0-titulo">
+      <h2 id="s0-titulo">El problema</h2>
+      <div class="bloque-texto">
+        <p>Balancear ecuaciones se suele aprender igual: una lista de ejercicios, probar números hasta que calce y pasar al siguiente. Se puede sacar el ejercicio sin entender qué significa ese 2 delante de la fórmula.</p>
+        <p>Quería que se notara para qué sirve: que una ecuación es una receta y que sus números son proporciones.</p>
+        
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s1-titulo">
+      <h2 id="s1-titulo">Qué hice</h2>
+      <div class="bloque-texto">
+        <p>Un juego en el navegador donde quedas a cargo de una planta química. Cada pedido tiene dos fases: primero balanceas la receta ajustando los coeficientes, y después calculas cuánto de cada reactante pedir a bodega. Si pides de más, botas plata; si pides de menos, el pedido sale incompleto y baja tu reputación.</p>
+        <p>Tiene dos líneas, una por cada método que se ve en el colegio (tanteo y algebraico), con un tutorial guiado y cinco pedidos cada una. Los clientes son de acá: una cocinería que necesita sal, un agricultor de Melipilla, una panadería, una cocina a gas. Al cerrar el turno, el juego pone una nota de 1,0 a 7,0 y dice qué quedó sólido y qué conviene retomar.</p>
+        
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s2-titulo">
+      <h2 id="s2-titulo">Decisiones de diseño</h2>
+      <div class="bloque-texto">
+        
+        <ul>
+          <li>Dos colores con significado: los coeficientes en cian se pueden mover y los subíndices en magenta no se tocan. Si intentas cambiar uno, la pantalla tiembla y aparece la Ley de Proust.</li>
+          <li>Con la receta lista, los átomos se sueltan y se rearman en pantalla. El total nunca cambia: es la conservación de la masa, vista en movimiento.</li>
+          <li>La dificultad se ajusta sola: con buena racha llegan pedidos más grandes y, después de dos errores seguidos, el siguiente vuelve a escala 1:1.</li>
+          <li>Cada ecuación trae una «ficha de realidad»: la sal de mesa, el clavo oxidado, el gas de balón, el pan que se esponja, tu propia respiración.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s3-titulo">
+      <h2 id="s3-titulo">Cómo llegó a verse así</h2>
+      <div class="bloque-texto">
+        <p>Una sala de control industrial: fondo de acero, letras monoespaciadas, luces LED (Light-Emitting Diode) que se encienden al completar cada fase y la ecuación en una pantalla que brilla como un panel. Quería que se sintiera como una pega de verdad, no como una guía de ejercicios con dibujos.</p>
+        
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s4-titulo">
+      <h2 id="s4-titulo">En qué se apoya</h2>
+      <div class="bloque-texto">
+        
+        <ul>
+          <li>Primero un ejemplo resuelto paso a paso y después los pedidos. Partir con ejemplos resueltos y quitar la ayuda de a poco funciona mejor que lanzar los ejercicios de una. <span class="fuentes">(<a href="https://escholarship.org/uc/item/81b9j9hs" target="_blank" rel="noopener">Renkl, Atkinson y Maier, 2000</a>)</span></li>
+          <li>La ayuda llega por niveles: primero una pregunta, después una pista concreta y, solo al final, la solución razonada, que igual hay que ingresar a mano. <span class="fuentes">(<a href="https://doi.org/10.3102/003465430298487" target="_blank" rel="noopener">Hattie y Timperley, 2007</a>; <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">CAST, pautas DUA</a>)</span></li>
+          <li>Cada receta lista pide su porqué. Explicar el mecanismo ayuda a entender, no solo a sacar el ejercicio. <span class="fuentes">(<a href="https://doi.org/10.1177/1529100612453266" target="_blank" rel="noopener">Dunlosky y otros, 2013</a>)</span></li>
+          <li>Una misma idea de varias formas: la ecuación, la balanza, la tabla de conteo, la animación de átomos y el pedido con plata. Es uno de los principios del DUA (Diseño Universal para el Aprendizaje). <span class="fuentes">(<a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">CAST, pautas DUA</a>)</span></li>
+        </ul>
+      </div>
+    </section>
+    
+  </div>
+
+  <section class="galeria" aria-label="Imágenes del proyecto">
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.0213"><img src="../../assets/proyectos/la-planta/tut.webp" alt="" width="1200" height="913" loading="lazy" decoding="async"></span>
+        <figcaption>Tutorial guiado: el 2 que iguala el oxígeno descuadra el magnesio. Eso es el tanteo.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:1.0213"><img src="../../assets/proyectos/la-planta/balance.webp" alt="" width="1200" height="1175" loading="lazy" decoding="async"></span>
+        <figcaption>La balanza se inclina mientras la receta no calza, y la pista dice qué elemento falta y dónde.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.8457"><img src="../../assets/proyectos/la-planta/reorden.webp" alt="" width="1200" height="1419" loading="lazy" decoding="async"></span>
+        <figcaption>Con la receta lista, los átomos se sueltan y se rearman. El conteo no cambia nunca.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.8457"><img src="../../assets/proyectos/la-planta/why.webp" alt="" width="1200" height="1151" loading="lazy" decoding="async"></span>
+        <figcaption>Cada acierto pide su porqué.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.9820"><img src="../../assets/proyectos/la-planta/pedido.webp" alt="" width="1200" height="1222" loading="lazy" decoding="async"></span>
+        <figcaption>El pedido: si la cuenta no da, bodega detiene el despacho y explica dónde estuvo el error.</figcaption>
+      </figure>
+      <figure class="foto media">
+        <span class="foto-marco" style="aspect-ratio:0.9820"><img src="../../assets/proyectos/la-planta/cierre.webp" alt="" width="1200" height="981" loading="lazy" decoding="async"></span>
+        <figcaption>El balance del turno: caja, pedidos, reputación y nota de 1,0 a 7,0.</figcaption>
+      </figure>
+  </section>
+
+  <nav class="siguiente" aria-label="Siguiente proyecto">
+    <a href="../juego-de-las-puertas/">
+      <span class="siguiente-label">Siguiente proyecto</span>
+      <span class="siguiente-nombre">El juego de las puertas</span>
+    </a>
+  </nav>
+</main>
+<footer class="pie">
+  <p>Rodas Works, Santiago de Chile. 2026.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA PLANTA — Sala de control</title>
+<style>
+  :root{
+    --steel-900:#14181d; --steel-850:#181d23; --steel-800:#1d242b; --steel-700:#28313b;
+    --line:#333e4a; --bone:#e9e5d8; --dim:#8d97a3; --faint:#5c6672;
+    --cyan:#2fd8ee; --cyan-dim:#155e6b; --magenta:#f4508a; --magenta-dim:#6b1e3c;
+    --amber:#f5b83d; --led-ok:#57de8a; --led-off:#3a4550;
+    --mono:ui-monospace,'SF Mono','Cascadia Mono','Roboto Mono',Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--steel-900);color:var(--bone);font-family:var(--sans);font-size:15px;line-height:1.5;
+    background-image:radial-gradient(ellipse at 50% -10%, #1c232c 0%, var(--steel-900) 60%);}
+  .wrap{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+  /* ------- placas y paneles ------- */
+  .plate{font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--dim)}
+  .panel{background:var(--steel-800);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:12px;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 6px 18px rgba(0,0,0,.35)}
+  .panel .plate{display:block;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  /* ------- HUD ------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--mono);font-weight:700;letter-spacing:.22em;font-size:14px}
+  .brand small{display:block;font-weight:400;font-size:9px;color:var(--faint);letter-spacing:.3em}
+  .gauges{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:12px}
+  .gauge{background:var(--steel-850);border:1px solid var(--line);border-radius:6px;padding:4px 8px;text-align:center;min-width:58px}
+  .gauge b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+  .gauge span{font-size:8px;letter-spacing:.15em;color:var(--faint)}
+  .g-caja b{color:var(--amber)} .g-rep b{color:var(--cyan)}
+  .hudbtns{display:flex;gap:6px}
+  .chip{font-family:var(--mono);font-size:10px;letter-spacing:.1em;background:var(--steel-700);border:1px solid var(--line);
+    color:var(--dim);border-radius:5px;padding:6px 8px;cursor:pointer}
+  .chip:hover{color:var(--bone)}
+  /* ------- sinóptico LEDs ------- */
+  .sinoptico{display:flex;gap:14px;justify-content:center;padding:8px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .led{display:flex;align-items:center;gap:5px;text-transform:uppercase}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--led-off);box-shadow:0 0 0 2px rgba(0,0,0,.3) inset}
+  .dot.on{background:var(--led-ok);box-shadow:0 0 8px var(--led-ok)}
+  .dot.cy{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  /* ------- display de ecuación (elemento firma) ------- */
+  .display{background:linear-gradient(180deg,#0c1a1f 0%, #0a1418 100%);border:1px solid #1f3a42;border-radius:10px;
+    padding:22px 12px;margin-top:14px;text-align:center;position:relative;overflow:hidden;
+    box-shadow:0 0 24px rgba(47,216,238,.10), 0 0 2px rgba(47,216,238,.35) inset}
+  .display::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px)}
+  .display.flick{animation:pw .8s ease-out 1}
+  @keyframes pw{0%{opacity:0}40%{opacity:1}55%{opacity:.4}70%{opacity:1}}
+  .eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-family:var(--mono)}
+  .op{color:var(--faint);font-size:22px;padding:0 2px}
+  .mol{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .fx{font-size:26px;font-weight:700;color:#d9f6fb;text-shadow:0 0 10px rgba(47,216,238,.25)}
+  .fx sub{color:var(--magenta);font-size:.62em;cursor:pointer;text-shadow:0 0 8px rgba(244,80,138,.35)}
+  .co{color:var(--cyan);margin-right:1px}
+  .co.ghost{color:#2a4a52}
+  .step{display:flex;gap:6px}
+  .step button{width:34px;height:30px;border-radius:6px;border:1px solid var(--cyan-dim);background:#0e2229;color:var(--cyan);
+    font-family:var(--mono);font-size:16px;cursor:pointer}
+  .step button:active{transform:translateY(1px)}
+  .balanza{margin:14px auto 0;width:180px;height:34px;position:relative}
+  .beam{position:absolute;left:10px;right:10px;top:8px;height:3px;background:var(--dim);border-radius:2px;transform-origin:center;transition:transform .4s}
+  .beam.ok{background:var(--led-ok);box-shadow:0 0 8px var(--led-ok)}
+  .pivot{position:absolute;left:50%;top:6px;width:2px;height:20px;background:var(--faint);transform:translateX(-50%)}
+  /* ------- botones ------- */
+  .btn{display:inline-block;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;font-size:12px;
+    background:#0e2a31;color:var(--cyan);border:1px solid var(--cyan-dim);border-radius:7px;padding:11px 18px;cursor:pointer;margin-top:12px}
+  .btn:hover{box-shadow:0 0 10px rgba(47,216,238,.25)}
+  .btn.sec{background:var(--steel-700);color:var(--dim);border-color:var(--line)}
+  .btn.warn{background:#2b1420;color:var(--magenta);border-color:var(--magenta-dim)}
+  .btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  /* ------- tablas / conteo ------- */
+  table.cnt{margin:12px auto 0;border-collapse:collapse;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+  .cnt th,.cnt td{padding:4px 14px;border-bottom:1px solid var(--line);text-align:center}
+  .cnt th{color:var(--faint);font-size:9px;letter-spacing:.15em}
+  .cnt td.ok{color:var(--led-ok)} .cnt td.bad{color:var(--amber)}
+  /* ------- avisos ------- */
+  .hint{margin-top:12px;padding:10px 12px;border-left:3px solid var(--amber);background:#221c10;border-radius:0 6px 6px 0;font-size:14px}
+  .proust{margin-top:12px;padding:10px 12px;border-left:3px solid var(--magenta);background:#241017;border-radius:0 6px 6px 0;font-size:14px}
+  .okmsg{margin-top:12px;padding:10px 12px;border-left:3px solid var(--led-ok);background:#0f2016;border-radius:0 6px 6px 0;font-size:14px}
+  .ficha{margin-top:12px;background:var(--steel-850);border:1px dashed var(--line);border-radius:7px;padding:12px;font-size:13.5px;color:#c9c4b6}
+  .ficha .plate{color:var(--amber);margin-bottom:6px}
+  .shake{animation:sh .3s}
+  @keyframes sh{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+  /* ------- opciones why ------- */
+  .opt{display:block;width:100%;text-align:left;background:var(--steel-850);border:1px solid var(--line);color:var(--bone);
+    border-radius:7px;padding:12px;margin-top:8px;cursor:pointer;font-size:14px;font-family:var(--sans)}
+  .opt:hover{border-color:var(--cyan-dim)}
+  .opt.right{border-color:var(--led-ok);background:#10231a}
+  .opt.wrong{border-color:var(--amber);background:#241d10}
+  /* ------- pedido ------- */
+  .pedido-in{display:flex;align-items:center;gap:10px;margin-top:10px;font-family:var(--mono)}
+  .pedido-in label{min-width:90px;font-size:15px}
+  .pedido-in input{width:90px;background:#0c1216;border:1px solid var(--line);color:var(--cyan);font-family:var(--mono);
+    font-size:18px;padding:8px;border-radius:6px;text-align:center}
+  .pedido-in input:focus{outline:1px solid var(--cyan-dim)}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:3px 7px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
+  .tag.big{color:var(--amber);border-color:#4a3a15}
+  /* ------- modal ------- */
+  .modal{position:fixed;inset:0;background:rgba(8,10,13,.8);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+  .modal.open{display:flex}
+  .mbox{background:var(--steel-800);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;padding:18px}
+  .mbox h3{font-family:var(--mono);letter-spacing:.15em;font-size:13px;margin-bottom:10px;color:var(--cyan)}
+  dl.glos dt{font-family:var(--mono);color:var(--cyan);margin-top:10px;font-size:13px}
+  dl.glos dt.mg{color:var(--magenta)} dl.glos dt.am{color:var(--amber)}
+  dl.glos dd{color:#c9c4b6;font-size:13.5px}
+  .sol-line{font-family:var(--mono);font-size:13px;margin-top:6px;color:#c9c4b6}
+  /* ------- textos ------- */
+  h1{font-family:var(--mono);letter-spacing:.3em;font-size:26px;text-align:center;margin-top:26px;color:#d9f6fb;text-shadow:0 0 14px rgba(47,216,238,.3)}
+  .sub{ text-align:center;color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.2em;margin-top:6px}
+  .lead{margin-top:12px;font-size:15px}
+  ul.rules{margin:10px 0 0 18px;font-size:14.5px}
+  ul.rules li{margin-top:7px}
+  .kcy{color:var(--cyan);font-weight:600}.kmg{color:var(--magenta);font-weight:600}.kam{color:var(--amber);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.gauges{gap:6px}.gauge{min-width:48px;padding:3px 5px}}
+  .branchcard{background:var(--steel-800);border:1px solid var(--line);border-radius:10px;padding:18px;cursor:pointer;text-align:left}
+  .branchcard:hover{border-color:var(--cyan-dim);box-shadow:0 0 14px rgba(47,216,238,.12)}
+  .branchcard h3{font-family:var(--mono);letter-spacing:.15em;font-size:15px;color:var(--cyan)}
+  .branchcard p{color:var(--dim);font-size:13.5px;margin-top:8px}
+  .branchcard .done{color:var(--led-ok);font-family:var(--mono);font-size:11px;letter-spacing:.1em;margin-top:8px;display:block}
+  .prog{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.15em;margin-top:14px;text-align:center}
+  /* ------- reordenamiento ------- */
+  .reordstage{position:relative;margin-top:12px;background:linear-gradient(180deg,#0c1a1f,#0a1418);border:1px solid #1f3a42;border-radius:10px;overflow:hidden}
+  .ratom{position:absolute;width:13px;height:13px;border-radius:50%;transition:left 1.5s ease-in-out, top 1.5s ease-in-out;
+    box-shadow:0 1px 3px rgba(0,0,0,.5), inset 0 -2px 3px rgba(0,0,0,.25)}
+  .rlabel{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:#5f7d86;transition:color .6s, opacity .6s;white-space:nowrap}
+  .rlabel.dimlab{opacity:.45}
+  .rlabel.litlab{opacity:1;color:#8fd8e6}
+  .rleyenda{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .rleyenda span{display:flex;align-items:center;gap:4px}
+  .rleyenda i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .rcount{margin-top:10px;text-align:center;font-family:var(--mono);font-size:12px;color:#c9d8dc;font-variant-numeric:tabular-nums}
+  .rcount small{display:block;font-family:var(--sans);font-size:10.5px;color:var(--faint);margin-top:3px}
+  .cierre-nota{font-family:var(--mono);font-size:44px;text-align:center;color:var(--amber);margin:8px 0;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">LA PLANTA<small>SALA DE CONTROL · QUÍMICA 1°M</small></div>
+    <div class="gauges">
+      <div class="gauge g-caja"><b id="g-caja">$200</b><span>CAJA</span></div>
+      <div class="gauge g-rep"><b id="g-rep">★★★</b><span>REPUT.</span></div>
+    </div>
+    <div class="hudbtns">
+      <button class="chip" onclick="openGlos()">GLOSARIO</button>
+      <button class="chip" id="sndbtn" onclick="toggleSnd()">♪ ON</button>
+      <button class="chip" onclick="cerrarTurno()">CERRAR TURNO</button>
+    </div>
+  </header>
+  <div class="sinoptico">
+    <div class="led"><span class="dot" id="ld-rec"></span>RECETA</div>
+    <div class="led"><span class="dot" id="ld-ped"></span>PEDIDO</div>
+    <div class="led"><span class="dot" id="ld-rac"></span>RACHA</div>
+  </div>
+  <main id="app"></main>
+</div>
+
+<div class="modal" id="m-glos" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox">
+    <h3>GLOSARIO DE PLANTA</h3>
+    <dl class="glos">
+      <dt>Reactante</dt><dd>Sustancia que entra a la reacción. En la ecuación, va a la izquierda de la flecha.</dd>
+      <dt>Producto</dt><dd>Sustancia que sale de la reacción. Va a la derecha de la flecha.</dd>
+      <dt>Coeficiente estequiométrico</dt><dd>El número grande delante de una fórmula (en <span class="kcy">cyan</span>). Multiplica a la molécula completa. Es lo único que ajustas al balancear.</dd>
+      <dt class="mg">Subíndice</dt><dd>El número chico dentro de la fórmula (en <span class="kmg">magenta</span>). Dice cuántos átomos de ese elemento tiene la molécula. No se toca jamás: cambiarlo crea otra sustancia (Ley de Proust).</dd>
+      <dt>Tanteo</dt><dd>Balancear contando átomos y probando coeficientes hasta que todo calce. Orden recomendado: metales → otros no metales → hidrógeno → oxígeno → verificar.</dd>
+      <dt>Método algebraico</dt><dd>Balancear con letras: una igualdad por elemento, fijar a=1 y despejar el resto.</dd>
+      <dt>Cadena productiva</dt><dd>Cuando el producto de una reacción es el reactante de la siguiente. Así funciona la industria real (ej: azufre → SO₂ → SO₃ → ácido sulfúrico).</dd>
+      <dt class="am">Reactivo sobrante</dt><dd>Lo que pediste de más y quedó sin reaccionar. En la planta: plata perdida.</dd>
+      <dt class="am">Caja</dt><dd>La plata de la planta. Cada pedido bien calculado deja margen; los errores cuestan.</dd>
+      <dt class="am">Margen</dt><dd>Lo que ganas en un pedido: ingreso menos lo que gastaste en reactantes.</dd>
+      <dt class="am">Balance del turno</dt><dd>El resumen al cerrar: plata, pedidos cumplidos, reputación y tu nota (escala 1.0–7.0, como en el colegio).</dd>
+      <dt>Reputación</dt><dd>Confianza de los clientes (1 a 5 estrellas). Sube con pedidos exactos, baja cuando un pedido sale incompleto.</dd>
+    </dl>
+    <button class="btn sec" onclick="document.getElementById('m-glos').classList.remove('open')">CERRAR</button>
+  </div>
+</div>
+
+<div class="modal" id="m-sol" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox"><h3>SOLUCIÓN RAZONADA</h3><div id="solbody"></div>
+  <button class="btn sec" onclick="document.getElementById('m-sol').classList.remove('open')">VOLVER AL PANEL E INGRESARLA</button></div>
+</div>
+
+<script>
+/* ================= AUDIO ================= */
+let AC=null, sndOn=true;
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); } if(AC.state==='suspended')AC.resume(); return AC; }
+function beep(f,d,type='square',v=.05,t0=0){ if(!sndOn)return; try{const a=ac(),o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);
+  o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){} }
+const sClick=()=>beep(660,.05), sErr=()=>{beep(140,.2,'sawtooth',.06)}, sOk=()=>{beep(523,.09);beep(659,.09,'square',.05,.09);beep(784,.14,'square',.05,.18)},
+      sCash=()=>{beep(880,.07);beep(1174,.12,'square',.05,.08)}, sWarn=()=>beep(220,.12,'triangle',.06);
+function toggleSnd(){ sndOn=!sndOn; document.getElementById('sndbtn').textContent = sndOn?'♪ ON':'♪ OFF'; if(sndOn)sClick(); }
+
+/* ================= DATOS ================= */
+const M=(...t)=>t; // tokens [el,n]
+const SUBS={
+  Mg:  {t:M(['Mg',1]) }, O2:{t:M(['O',2])}, MgO:{t:M(['Mg',1],['O',1])},
+  H2:  {t:M(['H',2])}, H2O:{t:M(['H',2],['O',1])},
+  Na:  {t:M(['Na',1])}, Cl2:{t:M(['Cl',2])}, NaCl:{t:M(['Na',1],['Cl',1])},
+  Fe:  {t:M(['Fe',1])}, Fe2O3:{t:M(['Fe',2],['O',3])},
+  N2:  {t:M(['N',2])}, NH3:{t:M(['N',1],['H',3])},
+  S:   {t:M(['S',1])}, SO2:{t:M(['S',1],['O',2])}, SO3:{t:M(['S',1],['O',3])},
+  CH4: {t:M(['C',1],['H',4])}, CO2:{t:M(['C',1],['O',2])},
+  C3H8:{t:M(['C',3],['H',8])}, C2H6:{t:M(['C',2],['H',6])},
+  Glu: {t:M(['C',6],['H',12],['O',6])}, EtOH:{t:M(['C',2],['H',5],['O',1],['H',1])},
+  NO:  {t:M(['N',1],['O',1])}
+};
+function atomsOf(s){ const a={}; for(const [el,n] of SUBS[s].t) a[el]=(a[el]||0)+n; return a; }
+function fHTML(s){ return SUBS[s].t.map(([el,n])=> el+(n>1?`<sub class="sx" onclick="proust(event)">${n}</sub>`:'' )).join(''); }
+function fTXT(s){ const sub='₀₁₂₃₄₅₆₇₈₉'; return SUBS[s].t.map(([el,n])=> el+(n>1? String(n).split('').map(d=>sub[+d]).join(''):'')).join(''); }
+
+const EX = {
+ T:[
+  {id:'T1',reac:['H2','O2'],prod:['H2O'],sol:[2,1,2],
+   ficha:'Esto no es mezclar agua: es la combustión del hidrógeno. Dos gases que, con una chispa, explotan liberando energía — y el escape es vapor de agua. La reacción del Hindenburg y de los motores del transbordador espacial: cohetes que botaban agua por el tubo de escape.',
+   why:{q:'El 2 que pusiste delante de H₂O, ¿por qué cambió también la cuenta del hidrógeno?',o:['Porque el H y el O vienen pegados de fábrica','Porque el coeficiente multiplica a la molécula completa','Porque el panel redondea los números'],c:1},
+   ped:{cli:'AGENCIA ESPACIAL',story:'Prueba de motor: debe producir {q} de vapor de agua (H₂O). Pide el combustible exacto a bodega.',given:'H2O',ask:['H2','O2'],s:1}},
+  {id:'T2',reac:['Na','Cl2'],prod:['NaCl'],sol:[2,1,2],
+   ficha:'NaCl es la sal de mesa. El sodio puro es un metal que explota con el agua y el cloro puro es un gas venenoso — y juntos forman lo que le echas a la palta. La química cambia las propiedades por completo.',
+   why:{q:'¿Por qué no servía escribir NaCl₂ para igualar el cloro?',o:['Cambiar un subíndice crea otra sustancia (Ley de Proust)','Porque el sodio es un metal','Sí servía, pero queda más largo'],c:0},
+   ped:{cli:'COCINERÍA DEL BARRIO',story:'Necesitan {q} de sal (NaCl) para la semana. Calcula los reactantes.',given:'NaCl',ask:['Na','Cl2'],s:2}},
+  {id:'T3',reac:['Fe','O2'],prod:['Fe2O3'],sol:[4,3,2],
+   ficha:'Fe₂O₃ es el óxido del clavo oxidado — y también el pigmento rojo de muchas pinturas. Acuérdate: el clavo oxidado pesa MÁS que el nuevo, porque ganó oxígeno del aire.',
+   why:{q:'¿Qué convenía igualar primero y por qué?',o:['El oxígeno, porque hay más','Da exactamente lo mismo en todo sentido','El fierro: es el metal, y fijarlo primero ancla el resto'],c:2},
+   ped:{cli:'TALLER DE PIGMENTOS',story:'Piden {q} de Fe₂O₃ para pintura roja. Calcula fierro y oxígeno.',given:'Fe2O3',ask:['Fe','O2'],s:3}},
+  {id:'T4',reac:['N2','H2'],prod:['NH3'],sol:[1,3,2],
+   ficha:'NH₃ es el amoníaco (el olor del limpiavidrios). Esta es la síntesis de Haber-Bosch: nitrógeno del aire + hidrógeno = la base de casi todos los fertilizantes del mundo. Sin esta reacción no habría comida para la mitad de la humanidad.',
+   why:{q:'¿Qué significa el 3 delante del H₂?',o:['Que la reacción ocurre 3 veces','La proporción: 3 de hidrógeno por cada 1 de nitrógeno','Que el hidrógeno pesa el triple'],c:1},
+   ped:{cli:'AGRICULTOR DE MELIPILLA',story:'Necesita {q} de NH₃ para fertilizante antes de la siembra.',given:'NH3',ask:['N2','H2'],s:5}},
+  {id:'T5',chain:{reac:['S','O2'],prod:['SO2'],sol:[1,1,1],
+     note:'Sala 1 de la cadena del ácido sulfúrico: quemar azufre. OJO — cuenta antes de tocar. Cuando esté lista, comprueba.'},
+   reac:['SO2','O2'],prod:['SO3'],sol:[2,1,2],
+   ficha:'Cadena productiva real: el ácido sulfúrico — el químico más producido del planeta — se fabrica en salas conectadas: el azufre se quema a SO₂, el SO₂ se convierte en SO₃, y el SO₃ termina en H₂SO₄. Cada sala le entrega su producto a la siguiente.',
+   why:{q:'La primera ecuación de la cadena ya venía balanceada. ¿Lección?',o:['El azufre nunca se balancea','Contar siempre antes de tocar: a veces la receta ya calza','Era un error del panel'],c:1},
+   ped:{cli:'SALA 3 · ÁCIDO SULFÚRICO',story:'La sala siguiente necesita {q} de SO₃. El SO₂ llega por cañería desde tu sala anterior: calcula cuánto SO₂ y O₂ entran.',given:'SO3',ask:['SO2','O2'],s:10}}
+ ],
+ A:[
+  {id:'A1',reac:['C3H8','O2'],prod:['CO2','H2O'],sol:[1,5,3,4],
+   ficha:'C₃H₈ es el propano: el gas de balón con que se cocina en muchas casas de Chile. Esta reacción ocurre todos los días en una cocina.',
+   why:{q:'¿Por qué el oxígeno se deja para el final?',o:['Aparece en dos productos: su cuenta depende de los demás coeficientes','Es el elemento más liviano','Por tradición de los químicos'],c:0},
+   ped:{cli:'COCINA A GAS',story:'Quemar {q} de propano completo, sin que sobre ni falte aire. ¿Cuánto O₂ pides?',given:'C3H8',ask:['O2'],s:1}},
+  {id:'A2',reac:['C2H6','O2'],prod:['CO2','H2O'],sol:[2,7,4,6],
+   ficha:'C₂H₆ es el etano, pariente del metano en el gas natural. Este es el caso famoso de la fracción: el álgebra te da 7/2 y hay que multiplicar todo por 2.',
+   why:{q:'El álgebra te dio b = 7/2. ¿Qué correspondía hacer?',o:['Redondear a 4','Cambiar el subíndice del O₂','Multiplicar TODAS las letras por 2'],c:2},
+   ped:{cli:'CALDERA INDUSTRIAL',story:'Quemar {q} de etano completo. ¿Cuánto O₂?',given:'C2H6',ask:['O2'],s:2}},
+  {id:'A3',reac:['Glu'],prod:['EtOH','CO2'],sol:[1,2,2],
+   ficha:'La fermentación: la levadura convierte glucosa (C₆H₁₂O₆) en alcohol y CO₂. El CO₂ es lo que esponja el pan; el alcohol, lo que hace la cerveza y el vino. Química en tu cocina desde hace 5.000 años.',
+   why:{q:'¿Qué garantiza que los átomos de la glucosa alcancen justo para el alcohol y el CO₂?',o:['La levadura fabrica átomos nuevos','La conservación de la masa: los átomos se reordenan, no se crean','El azúcar desaparece'],c:1},
+   ped:{cli:'PANADERÍA LA ESPIGA',story:'Necesitan {q} de CO₂ para esponjar la masa. ¿Cuánta glucosa fermentas?',given:'CO2',ask:['Glu'],s:3}},
+  {id:'A4',reac:['NH3','O2'],prod:['NO','H2O'],sol:[4,5,4,6],
+   ficha:'Cadena entre ramas: el NH₃ que fabricaste en la rama de tanteo ahora es REACTANTE. Así parte el proceso de Ostwald, camino al ácido nítrico y los fertilizantes. En la industria, el producto de una planta es la materia prima de la siguiente.',
+   why:{q:'El NH₃ que fabricaste antes ahora entra como reactante. ¿Qué te dice eso?',o:['Que reactante y producto son roles según la reacción, no etiquetas fijas','Que el amoníaco es un caso especial','Que la ecuación anterior estaba mala'],c:0},
+   ped:{cli:'PLANTA DE FERTILIZANTES',story:'Piden {q} de NO para seguir la cadena. Usa tu propio NH₃ y calcula el O₂.',given:'NO',ask:['NH3','O2'],s:5}},
+  {id:'A5',reac:['Glu','O2'],prod:['CO2','H2O'],sol:[1,6,6,6],
+   ficha:'La respiración celular: tus células queman glucosa con el oxígeno que respiras, ahora mismo, mientras juegas. Es la misma lógica de una combustión — pero en cámara lenta y dentro tuyo. (Guarda esta ecuación: te la vas a topar en Biología.)',
+   why:{q:'¿Qué representa el 6 delante del O₂?',o:['6 gramos de oxígeno','6 átomos sueltos de oxígeno','6 moléculas de O₂ por cada glucosa: la proporción que respiras'],c:2},
+   ped:{cli:'TUS PROPIAS CÉLULAS',story:'Procesar {q} de glucosa. ¿Cuántas moléculas de O₂ respiras para eso?',given:'Glu',ask:['O2'],s:10}}
+ ]
+};
+
+const TUT = {
+ T:{name:'TANTEO',eq:{reac:['Mg','O2'],prod:['MgO'],sol:[2,1,2]},steps:[
+   {c:[1,1,1],t:'Pedido de la fábrica de bengalas: necesitan óxido de magnesio — el magnesio arde con esa luz blanca cegadora de los fuegos artificiales. Primero, la receta: Mg + O₂ → MgO. Mira la tabla de conteo abajo: Mg calza (1 y 1), pero el oxígeno no (2 contra 1).'},
+   {c:[1,1,1],t:'Hay un metal: el magnesio. Estrategia del tanteo: metales primero, porque suelen aparecer en una sola sustancia por lado y anclan el resto. Mg ya está 1 y 1 — por ahora, listo.'},
+   {c:[1,1,2],t:'Oxígeno: 2 a la izquierda, 1 a la derecha. Ponemos un 2 delante de MgO… y mira la tabla: el oxígeno se igualó, pero ese 2 multiplicó TODO el MgO — ahora el magnesio quedó 1 contra 2. Arreglar uno puede romper otro: eso ES el tanteo.'},
+   {c:[2,1,2],t:'Ponemos un 2 delante del Mg. Verificación final: Mg 2 = 2, oxígeno 2 = 2. La balanza queda horizontal. Receta lista: 2Mg + O₂ → 2MgO.'},
+   {c:[2,1,2],t:'Fase 2, el pedido: la fábrica quiere 2 de MgO. Escala 1:1 — pides EXACTAMENTE la receta: 2 de Mg y 1 de O₂. Ni más (plata botada) ni menos (pedido incompleto). Ahora te toca a ti: 5 pedidos reales te esperan.'}
+ ]},
+ A:{name:'ALGEBRAICO',eq:{reac:['CH4','O2'],prod:['CO2','H2O'],sol:[1,2,1,2]},steps:[
+   {c:[1,1,1,1],t:'Pedido de una cocinería: quemar metano — el gas de cañería — sin desperdiciar aire. La ecuación es más larga, así que usamos álgebra: asignamos letras como coeficientes: a CH₄ + b O₂ → c CO₂ + d H₂O.'},
+   {c:[1,1,1,1],t:'Una igualdad por cada elemento (izquierda = derecha):\nCarbono: a = c\nHidrógeno: 4a = 2d\nOxígeno: 2b = 2c + d'},
+   {c:[1,1,1,1],t:'Fijamos a = 1 (la molécula más compleja). Entonces: c = 1. De 4·1 = 2d sale d = 2. De 2b = 2·1 + 2 sale b = 2. Todas enteras — no hubo fracciones esta vez.'},
+   {c:[1,2,1,2],t:'Reemplazamos: CH₄ + 2O₂ → CO₂ + 2H₂O. Verificación en la tabla: C 1=1, H 4=4, O 4=4. Balanza horizontal.'},
+   {c:[1,2,1,2],t:'El pedido: quemar 1 de CH₄ completo → pides 2 de O₂. Escala 1:1. Ojo: más adelante te va a aparecer una fracción (b = 7/2)… ya sabes qué hacer cuando llegue. Ahora tú.'}
+ ]}
+};
+
+/* ================= ESTADO ================= */
+let S={scr:'intro',br:null,ti:0,ex:0,stage:'balance',chain:false,coefs:[],hint:0,revealed:false,
+  whyPicked:-1,pedTry:0,cnt:false,money:200,rep:3,hot:0,cold:0,pts:0,max:0,
+  pedOK:0,pedTot:0,tags:{},okTags:{},doneT:false,doneA:false,proustTaps:0,played:false};
+
+const $=id=>document.getElementById(id);
+function fmt$(n){return (n<0?'-$':'$')+Math.abs(n)}
+function stars(){return '★'.repeat(Math.round(S.rep))+'☆'.repeat(5-Math.round(S.rep))}
+function hud(){$('g-caja').textContent=fmt$(S.money);$('g-rep').textContent=stars();
+  $('ld-rac').className='dot'+(S.hot>=2?' cy':'');}
+function led(rec,ped){$('ld-rec').className='dot'+(rec?' on':'');$('ld-ped').className='dot'+(ped?' on':'');}
+function tag(t){S.tags[t]=(S.tags[t]||0)+1} function okTag(t){S.okTags[t]=(S.okTags[t]||0)+1}
+function curEq(){ const e=EX[S.br][S.ex]; return (S.chain&&e.chain)? e.chain : e; }
+function proust(ev){ ev.stopPropagation(); S.proustTaps++; tag('proust'); sWarn();
+  const d=$('eqbox'); if(d){d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');}
+  const h=$('proustmsg'); if(h){h.style.display='block';} }
+
+/* ================= NAV ================= */
+function go(scr){ S.scr=scr; render(); window.scrollTo(0,0); }
+function openGlos(){ sClick(); $('m-glos').classList.add('open'); }
+
+/* ================= RENDER ================= */
+function render(){
+  const app=$('app'); hud();
+  if(S.scr==='intro') return app.innerHTML=vIntro();
+  if(S.scr==='menu')  return app.innerHTML=vMenu();
+  if(S.scr==='tut')   return app.innerHTML=vTut();
+  if(S.scr==='play')  return app.innerHTML=vPlay();
+  if(S.scr==='cierre')return app.innerHTML=vCierre();
+}
+
+function vIntro(){ led(false,false); return `
+  <h1>LA PLANTA</h1>
+  <div class="sub">TURNO ASIGNADO · JEFE DE OPERACIONES</div>
+  <div class="panel"><span class="plate">Instrucciones de turno</span>
+    <p class="lead">Acabas de quedar a cargo de una planta química. Los clientes mandan pedidos reales y tu pega tiene dos fases, siempre las mismas:</p>
+    <ul class="rules">
+      <li><b>FASE 1 — LA RECETA.</b> Balancea la ecuación de la reacción ajustando los <span class="kcy">coeficientes (cyan)</span> con los botones + y −. Los <span class="kmg">subíndices (magenta)</span> no se tocan jamás: cambiarlos crea otra sustancia.</li>
+      <li><b>FASE 2 — EL PEDIDO.</b> Con la receta lista, calcula cuánto de cada reactante pedir a bodega usando la proporción de los coeficientes. Si pides de más, botas plata. Si pides de menos, el pedido sale incompleto y pierdes <span class="kam">reputación</span>.</li>
+      <li>Cada acierto pide su <b>porqué</b>: una respuesta correcta sin explicación no cuenta en esta planta.</li>
+      <li>Si te trabas, el panel te ayuda de a poco: primero una pregunta, después una pista, y solo al final la solución razonada.</li>
+      <li>Al terminar (o cuando quieras), <b>CERRAR TURNO</b> te muestra el balance: caja, pedidos, reputación y tu nota en escala 1.0–7.0.</li>
+      <li>Cualquier palabra rara está en el <b>GLOSARIO</b> (botón de arriba).</li>
+    </ul>
+    <button class="btn" onclick="sClick();go('menu')">ENTRAR A LA SALA DE CONTROL</button>
+  </div>`;
+}
+
+function vMenu(){ led(false,false); return `
+  <div class="panel"><span class="plate">Selección de línea de producción</span>
+    <p class="lead">Dos líneas disponibles, cada una con su método de balanceo. Elige con cuál partir — puedes hacer las dos. Cada línea abre con un tutorial guiado y sigue con 5 pedidos reales.</p>
+    <div class="grid2">
+      <button class="branchcard" onclick="startBranch('T')">
+        <h3>A · LÍNEA TANTEO</h3>
+        <p>Balanceo por inspección: contar, probar, verificar. Bengalas, sal de mesa, óxido, fertilizante y la cadena del ácido sulfúrico.</p>
+        ${S.doneT?'<span class="done">✓ LÍNEA COMPLETADA</span>':''}
+      </button>
+      <button class="branchcard" onclick="startBranch('A')">
+        <h3>B · LÍNEA ALGEBRAICA</h3>
+        <p>Balanceo con letras y ecuaciones. Combustiones, fermentación del pan, la cadena del amoníaco y tu propia respiración.</p>
+        ${S.doneA?'<span class="done">✓ LÍNEA COMPLETADA</span>':''}
+      </button>
+    </div>
+  </div>`;
+}
+
+function eqHTML(reac,prod,coefs,interactive){
+  let i=0; const cell=(s)=>{ const idx=i++; const c=coefs[idx];
+    return `<div class="mol"><div class="fx"><span class="co${c===1?' ghost':''}">${c===1?'1':c}</span>${fHTML(s)}</div>
+    ${interactive?`<div class="step"><button onclick="stepC(${idx},-1)">−</button><button onclick="stepC(${idx},1)">+</button></div>`:''}</div>`; };
+  const L=reac.map(cell).join('<div class="op">+</div>');
+  const R=prod.map(cell).join('<div class="op">+</div>');
+  return `<div class="eq">${L}<div class="op">→</div>${R}</div>`;
+}
+function countTable(reac,prod,coefs){
+  const L={},R={}; let i=0;
+  for(const s of reac){const a=atomsOf(s);for(const e in a)L[e]=(L[e]||0)+a[e]*coefs[i];i++;}
+  for(const s of prod){const a=atomsOf(s);for(const e in a)R[e]=(R[e]||0)+a[e]*coefs[i];i++;}
+  const els=[...new Set([...Object.keys(L),...Object.keys(R)])];
+  let rows=els.map(e=>{const ok=(L[e]||0)===(R[e]||0);
+    return `<tr><td>${e}</td><td class="${ok?'ok':'bad'}">${L[e]||0}</td><td class="${ok?'ok':'bad'}">${R[e]||0}</td></tr>`}).join('');
+  return {html:`<table class="cnt"><tr><th>ELEMENTO</th><th>REACTANTES</th><th>PRODUCTOS</th></tr>${rows}</table>`,
+          bal:els.every(e=>(L[e]||0)===(R[e]||0)), L,R,els};
+}
+function beamHTML(bal,tilt){ return `<div class="balanza"><div class="pivot"></div><div class="beam${bal?' ok':''}" style="transform:rotate(${bal?0:Math.min(10,tilt*3)}deg)"></div></div>`; }
+
+function vTut(){ led(true,false);
+  const T=TUT[S.br], st=T.steps[S.ti], eq=T.eq;
+  const ct=countTable(eq.reac,eq.prod,st.c);
+  return `
+  <div class="panel"><span class="plate">Tutorial · Método de ${T.name} · Paso ${S.ti+1} de ${T.steps.length}</span>
+    <div class="display flick" id="eqbox">${eqHTML(eq.reac,eq.prod,st.c,false)}${beamHTML(ct.bal, 2)}</div>
+    ${ct.html}
+    <p class="lead" style="white-space:pre-line">${st.t}</p>
+    <div class="row">
+      ${S.ti>0?`<button class="btn sec" onclick="sClick();S.ti--;render()">ANTERIOR</button>`:''}
+      ${S.ti<T.steps.length-1
+        ?`<button class="btn" onclick="sClick();S.ti++;render()">SIGUIENTE PASO</button>`
+        :`<button class="btn" onclick="sOk();beginEx()">EMPEZAR LOS PEDIDOS</button>`}
+    </div>
+  </div>`;
+}
+
+function vPlay(){
+  const E=EX[S.br][S.ex], eq=curEq();
+  const ct=countTable(eq.reac,eq.prod,S.coefs);
+  const showCnt=S.cnt;
+  led(S.stage!=='balance', S.stage==='pedido'||S.stage==='done');
+  let body='';
+  if(S.stage==='balance'){
+    body=`
+    <div class="display" id="eqbox">${eqHTML(eq.reac,eq.prod,S.coefs,true)}${beamHTML(ct.bal, ct.els.reduce((m,e)=>m+Math.abs((ct.L[e]||0)-(ct.R[e]||0)),0)/2)}</div>
+    <div class="proust" id="proustmsg" style="display:none">Los <span class="kmg">subíndices</span> no se tocan: cambiarlos crea otra sustancia (Ley de Proust). Ajusta solo los <span class="kcy">coeficientes</span>.</div>
+    ${S.chain?`<div class="hint" style="border-color:var(--cyan);background:#0e2229">${E.chain.note}</div>`:''}
+    ${showCnt?ct.html:`<div style="text-align:center"><button class="btn sec" onclick="sClick();S.cnt=true;render()">CONTAR ÁTOMOS</button></div>`}
+    <div id="hintbox">${hintHTML()}</div>
+    <div class="row">
+      <button class="btn" onclick="comprobar()">COMPROBAR RECETA</button>
+      ${S.hint>=3?`<button class="btn warn" onclick="verSol()">VER SOLUCIÓN RAZONADA</button>`:''}
+    </div>
+    <div class="ficha"><span class="plate">Ficha de realidad</span>${E.ficha}</div>`;
+  }
+  else if(S.stage==='why'){
+    const W=E.why;
+    body=`
+    <div class="display" id="eqbox">${eqHTML(eq.reac,eq.prod,S.coefs,false)}${beamHTML(true,0)}</div>
+    <div class="okmsg">Receta lista. Pero en esta planta un acierto sin explicación no cuenta:</div>
+    <p class="lead"><b>${W.q}</b></p>
+    ${W.o.map((o,i)=>`<button class="opt ${S.whyPicked===-1?'':(i===W.c?'right':(i===S.whyPicked?'wrong':''))}" onclick="pickWhy(${i})" ${S.whyPicked!==-1?'disabled':''}>${o}</button>`).join('')}
+    ${S.whyPicked!==-1?`<div class="${S.whyPicked===W.c?'okmsg':'hint'}">${S.whyPicked===W.c?'Exacto. Ese es el mecanismo.':'La correcta está marcada en verde: léela con calma antes de seguir — es la idea que sostiene todo lo demás.'}</div>
+    <button class="btn" onclick="sClick();S.stage='pedido';render()">IR AL PEDIDO</button>`:''}`;
+  }
+  else if(S.stage==='reorden'){
+    body=`
+    <div class="display" id="eqbox">${eqHTML(eq.reac,eq.prod,S.coefs,false)}${beamHTML(true,0)}</div>
+    <div class="okmsg"><b>RECETA LISTA.</b> Antes de seguir, mira lo que acabas de escribir, en movimiento:</div>
+    <div class="reordstage" id="reordstage" style="height:220px"></div>
+    <div class="rleyenda" id="rleyenda"></div>
+    <div class="rcount" id="rcount"></div>
+    <div class="ficha"><span class="plate">Nota honesta de operaciones</span>Esto es la contabilidad en movimiento: las moléculas se sueltan en átomos y los MISMOS átomos se rearman como productos — ninguno entra ni sale. El paso a paso real (la "película") es distinto en cada reacción; lo que nunca cambia es la cuenta.</div>
+    <div class="row">
+      <button class="btn sec" onclick="sClick();startReorden()">VER DE NUEVO</button>
+      <button class="btn" onclick="sClick();clearRT();S.stage='why';render()">CONTINUAR AL PORQUÉ</button>
+    </div>`;
+  }
+  else if(S.stage==='pedido'){
+    const P=E.ped, all=[...E.reac,...E.prod];
+    const forced = S.cold>=2;
+    const gIdx = all.indexOf(P.given);
+    const gQty = forced ? E.sol[gIdx] : (S.hot>=2 ? E.sol[gIdx]*P.s*2 : E.sol[gIdx]*P.s);
+    S._gQty=gQty;
+    body=`
+    <div class="display" id="eqbox">${eqHTML(E.reac,E.prod,E.sol,false)}</div>
+    <div class="panel" style="margin-top:12px"><span class="plate">Pedido entrante · ${P.cli}
+      ${forced?'<span class="tag">ESCALA 1:1 — VOLVAMOS A LA BASE</span>':(S.hot>=2?'<span class="tag big">PEDIDO GRANDE ×2 — BUENA RACHA</span>':'')}</span>
+      <p class="lead">${P.story.replace('{q}','<b class="kam">'+gQty+'</b>')}</p>
+      <p style="color:var(--dim);font-size:13px;margin-top:8px">La receta dice la proporción. El pedido dice la escala. Regla de tres y a bodega.</p>
+      ${P.ask.map(s=>`<div class="pedido-in"><label>${fTXT(s)}</label><input type="number" min="0" step="1" id="in-${s}" inputmode="numeric" placeholder="0"></div>`).join('')}
+      <div id="pedmsg"></div>
+      <button class="btn" onclick="enviarPedido()">ENVIAR A BODEGA</button>
+    </div>`;
+  }
+  else if(S.stage==='done'){
+    body=`<div id="donebox">${S._doneHTML}</div>
+    <div class="row">
+      ${S.ex<EX[S.br].length-1
+        ? `<button class="btn" onclick="sClick();nextEx()">SIGUIENTE PEDIDO</button>`
+        : `<button class="btn" onclick="sOk();finishBranch()">TERMINAR LA LÍNEA</button>`}
+      <button class="btn sec" onclick="cerrarTurno()">CERRAR TURNO</button>
+    </div>`;
+  }
+  return `<div class="panel"><span class="plate">Línea ${S.br==='T'?'A · Tanteo':'B · Algebraica'} · Pedido ${S.ex+1} de ${EX[S.br].length}${S.chain?' · Cadena, sala 1':''}</span>${body}
+  <div class="prog">${'▮'.repeat(S.ex)}${'▯'.repeat(EX[S.br].length-S.ex)} </div></div>`;
+}
+
+function hintHTML(){
+  if(S.hint===0) return '';
+  const eq=curEq(), ct=countTable(eq.reac,eq.prod,S.coefs);
+  const bad = ct.els.find(e=>(ct.L[e]||0)!==(ct.R[e]||0));
+  if(!bad) return '';
+  if(S.hint===1) return `<div class="hint">El <b>${bad}</b> no calza. Pregunta guía: ¿qué moléculas contienen ${bad} y cuántos átomos aporta cada una a cada lado?</div>`;
+  const side = (ct.L[bad]||0) < (ct.R[bad]||0) ? 'izquierda' : 'derecha';
+  const list = (side==='izquierda'?eq.reac:eq.prod).filter(s=>atomsOf(s)[bad]);
+  return `<div class="hint">Pista concreta: <b>${bad}</b> va ${ct.L[bad]||0} contra ${ct.R[bad]||0}. Falta en la ${side}. ¿Qué coeficiente multiplica a ${list.map(fTXT).join(' o ')}? Y acuérdate: si lo cambias, revisa qué más arrastró.</div>`;
+}
+
+/* ================= LÓGICA BALANCE ================= */
+function startBranch(b){ sClick(); S.br=b; S.ti=0; go('tut'); }
+function beginEx(){ S.ex=0; setupEx(); go('play'); }
+function setupEx(){ const E=EX[S.br][S.ex];
+  clearRT();
+  S.chain = !!E.chain; const eq=curEq();
+  S.coefs = new Array(eq.reac.length+eq.prod.length).fill(1);
+  S.hint=0; S.revealed=false; S.whyPicked=-1; S.pedTry=0; S.stage='balance';
+  S.cnt = false; S._balErr=0; S.played=true;
+}
+function nextEx(){ S.ex++; setupEx(); render(); }
+function stepC(i,d){ sClick(); S.coefs[i]=Math.max(1,Math.min(9,S.coefs[i]+d)); S.hint=0; render(); }
+function gcd(a,b){return b?gcd(b,a%b):a}
+function comprobar(){
+  const eq=curEq(), ct=countTable(eq.reac,eq.prod,S.coefs);
+  if(ct.bal){
+    const g=S.coefs.reduce((a,c)=>gcd(a,c));
+    if(g>1){ sWarn(); $('hintbox').innerHTML=`<div class="hint">Está balanceada… pero no en su forma más simple. Todos tus coeficientes son divisibles por <b>${g}</b>. En química la receta se escribe con los enteros más chicos posibles: divide todo por ${g}.</div>`; return; }
+    sOk();
+    if(S.chain){ // pasó la sala 1 de la cadena
+      S.chain=false; const eq2=curEq();
+      S.coefs=new Array(eq2.reac.length+eq2.prod.length).fill(1); S.hint=0; S.cnt=false;
+      okTag(S.br==='T'?'tanteo':'algebra');
+      render();
+      const hb=$('hintbox'); if(hb) hb.innerHTML=`<div class="okmsg">Sala 1 lista: S + O₂ → SO₂ ya venía balanceada — bien por contar antes de tocar. El SO₂ pasa por cañería a la sala 2: ahora balancea la conversión a SO₃.</div>`;
+      return;
+    }
+    // puntos por balanceo
+    const p = S.revealed? .5 : (S._balErr===0? 2 : 1);
+    S.pts+=p; S.max+=2; okTag(S.br==='T'?'tanteo':'algebra');
+    if(S._balErr===0){S.hot++;S.cold=0}else{S.hot=0}
+    S.max+=1; S.stage='reorden'; render(); setTimeout(startReorden,60);
+  } else {
+    sErr(); S._balErr++; S.hint=Math.min(3,S.hint+1);
+    tag(S.br==='T'?'tanteo':'algebra');
+    if(S._balErr>=2){S.cold++;S.hot=0;S.cnt=true;}
+    render();
+  }
+}
+/* ================= REORDENAMIENTO (contabilidad en movimiento) ================= */
+const ELCOLOR={O:'#8fd0ea',H:'#cfc8b8',C:'#c99e63',N:'#8f7fd4',S:'#e3bd3a',Mg:'#7fae72',Al:'#9aa7b5',Fe:'#a5654a',Na:'#c76f9d',Cl:'#6fbf73'};
+const RT=[]; function rAt(ms,fn){ RT.push(setTimeout(fn,ms)); } function clearRT(){ RT.forEach(clearTimeout); RT.length=0; }
+function atomListOf(sub){ const out=[]; for(const [el,n] of SUBS[sub].t){ for(let k=0;k<n;k++) out.push(el); } return out; }
+
+function startReorden(){
+  clearRT();
+  const box=$('reordstage'); if(!box) return;
+  const E=EX[S.br][S.ex];
+  const nR=E.reac.length;
+  const solR=E.sol.slice(0,nR), solP=E.sol.slice(nR);
+
+  // clusters: una entrada por molécula individual
+  function buildClusters(list,sols){ const c=[]; list.forEach((sub,i)=>{ for(let k=0;k<sols[i];k++) c.push({sub,atoms:atomListOf(sub)}); }); return c; }
+  const CR=buildClusters(E.reac,solR), CP=buildClusters(E.prod,solP);
+
+  // layout de un lado: flujo con salto de línea; devuelve posiciones de puntos y alto usado
+  const CELL=15, PAD=12, LABH=13;
+  function layoutSide(clusters,x0,x1){
+    let x=x0, y=22, rowH=0; const dots=[], labels=[];
+    clusters.forEach(cl=>{
+      const n=cl.atoms.length, cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+      const w=cols*CELL, h=rows*CELL+LABH;
+      if(x+w>x1){ x=x0; y+=rowH+PAD; rowH=0; }
+      labels.push({x:x, y:y-12, txt:fTXT(cl.sub)});
+      cl.atoms.forEach((el,idx)=>{
+        const cx=x+(idx%cols)*CELL, cy=y+Math.floor(idx/cols)*CELL;
+        dots.push({el,x:cx,y:cy});
+      });
+      x+=w+PAD; rowH=Math.max(rowH,h);
+    });
+    return {dots,labels,height:y+rowH+10};
+  }
+  const W=box.clientWidth||320;
+  const L=layoutSide(CR,10,W*0.40), R=layoutSide(CP,W*0.60,W-14);
+  const H=Math.max(200,Math.min(380,Math.max(L.height,R.height)));
+  box.style.height=H+'px'; box.innerHTML='';
+
+  // asignación por elemento: cada punto reactante recibe un destino producto del mismo elemento
+  const queue={}; R.dots.forEach(d=>{ (queue[d.el]=queue[d.el]||[]).push(d); });
+  const dots=[];
+  L.dots.forEach(d=>{
+    const dest=queue[d.el].shift();
+    const mid={x:W*0.42+Math.random()*W*0.16, y:20+Math.random()*(H-46)};
+    const el=document.createElement('div');
+    el.className='ratom'; el.style.background=ELCOLOR[d.el]||'#bbb';
+    el.style.left=d.x+'px'; el.style.top=d.y+'px';
+    box.appendChild(el); dots.push({el,mid,dest});
+  });
+  // etiquetas de fórmula por molécula
+  L.labels.forEach(l=>{ const s=document.createElement('span'); s.className='rlabel dimlab'; s.style.left=l.x+'px'; s.style.top=l.y+'px'; s.textContent=l.txt; box.appendChild(s); });
+  const plabels=[];
+  R.labels.forEach(l=>{ const s=document.createElement('span'); s.className='rlabel dimlab'; s.style.left=l.x+'px'; s.style.top=l.y+'px'; s.textContent=l.txt; box.appendChild(s); plabels.push(s); });
+
+  // leyenda y contador (fijo)
+  const els=[...new Set(L.dots.map(d=>d.el))];
+  $('rleyenda').innerHTML = els.map(e=>`<span><i style="background:${ELCOLOR[e]||'#bbb'}"></i>${e}</span>`).join('');
+  const tot={}; L.dots.forEach(d=> tot[d.el]=(tot[d.el]||0)+1);
+  $('rcount').innerHTML = `ÁTOMOS: ${els.map(e=>`${e}:${tot[e]}`).join(' · ')}<small>Este número no se mueve en ningún momento. Esa es la ley que acabas de usar.</small>`;
+
+  // beats: sueltos → nube → productos
+  rAt(900,  ()=> dots.forEach(d=>{ d.el.style.left=d.mid.x+'px'; d.el.style.top=d.mid.y+'px'; }));
+  rAt(2600, ()=>{ beep(740,.08,'square',.04); dots.forEach(d=>{ d.el.style.left=d.dest.x+'px'; d.el.style.top=d.dest.y+'px'; }); });
+  rAt(4200, ()=>{ plabels.forEach(p=>{p.classList.remove('dimlab');p.classList.add('litlab');}); pulseRcount(); });
+}
+function pulseRcount(){ const r=$('rcount'); if(!r)return; r.style.textShadow='0 0 12px rgba(47,216,238,.6)'; setTimeout(()=>{ if(r) r.style.textShadow='none'; },700); }
+
+function verSol(){ sClick(); const eq=curEq(), E=EX[S.br][S.ex]; S.revealed=true;
+  const all=[...eq.reac,...eq.prod];
+  const lines = all.map((s,i)=>`<div class="sol-line"><span class="kcy">${eq.sol[i]}</span> × ${fTXT(s)}</div>`).join('');
+  const ver = countTable(eq.reac,eq.prod,eq.sol);
+  $('solbody').innerHTML = `${lines}${ver.html}<p class="lead" style="margin-top:10px">Cada coeficiente multiplica su molécula completa; con estos valores, cada elemento cuenta igual a ambos lados. Estúdiala, ciérrala e ingrésala tú en el panel — la mano también aprende.</p>`;
+  $('m-sol').classList.add('open');
+}
+function pickWhy(i){ const E=EX[S.br][S.ex]; if(S.whyPicked!==-1)return;
+  S.whyPicked=i; if(i===E.why.c){sOk();S.pts+=1;okTag('porque')}else{sErr();tag('porque')} render();
+}
+
+/* ================= LÓGICA PEDIDO ================= */
+function enviarPedido(){
+  const E=EX[S.br][S.ex], P=E.ped, all=[...E.reac,...E.prod];
+  const gIdx=all.indexOf(P.given); const s = S._gQty / E.sol[gIdx];
+  let vals={}, empty=false;
+  for(const su of P.ask){ const v=parseInt(($('in-'+su)||{}).value); if(isNaN(v)){empty=true} vals[su]=v; }
+  if(empty){ sWarn(); $('pedmsg').innerHTML=`<div class="hint">Bodega necesita todas las cantidades. Rellena cada casilla (aunque sea para equivocarte con confianza).</div>`; return; }
+  let exact=true, over=0, underList=[], detail=[];
+  for(const su of P.ask){ const need=E.sol[all.indexOf(su)]*s; const got=vals[su];
+    if(got>need){exact=false; over+=got-need; detail.push(`${fTXT(su)}: pediste ${got}, se usaban ${need} → <b class="kam">${got-need} sobrante botado</b>`);}
+    else if(got<need){exact=false; underList.push(su); detail.push(`${fTXT(su)}: pediste ${got}, se necesitaban ${need} → <b class="kmg">faltaron ${need-got}</b>`);}
+    else detail.push(`${fTXT(su)}: ${got} — exacto`);
+  }
+  const totalNeed = P.ask.reduce((a,su)=>a+E.sol[all.indexOf(su)]*s,0);
+  const gasto = Object.values(vals).reduce((a,b)=>a+b,0)*10;
+  const ingresoFull = S._gQty*25;
+  S.pedTot++;
+  if(exact){
+    sCash(); const margen=ingresoFull-gasto; S.money+=margen; S.pedOK++;
+    const p=S.pedTry===0?2:1; S.pts+=p; S.max+=2; okTag('escala');
+    if(S.pedTry===0){S.hot++;S.cold=0}
+    S.rep=Math.min(5,S.rep+0.5);
+    S._doneHTML=`<div class="okmsg"><b>PEDIDO DESPACHADO — EXACTO.</b><br>${detail.join('<br>')}<br><br>
+      Ingreso ${fmt$(ingresoFull)} − reactantes ${fmt$(gasto)} = <b class="kam">margen ${fmt$(margen)}</b>. Reputación al alza.</div>
+      <div class="ficha"><span class="plate">Nota de operaciones</span>La receta era la proporción ${E.sol.join(' : ')}. El pedido solo la escaló ×${s}. Eso es todo el secreto: los coeficientes SON la proporción.</div>`;
+    S.stage='done'; render();
+  } else {
+    S.pedTry++; tag('escala'); S.hot=0;
+    if(S.pedTry<2){ sErr();
+      $('pedmsg').innerHTML=`<div class="hint">Bodega detuvo el despacho:<br>${detail.join('<br>')}<br><br>Pista: divide el pedido del cliente (${S._gQty}) por el coeficiente de ${fTXT(P.given)} (${E.sol[gIdx]}) → ese es tu factor de escala. Multiplica cada coeficiente por él. Un reintento más.</div>`;
+    } else { sErr(); S.cold++;
+      const margen = underList.length? Math.round(ingresoFull*0.4)-gasto : ingresoFull-gasto;
+      S.money+=margen; S.max+=2; S.pts+=0.5;
+      if(underList.length) S.rep=Math.max(1,S.rep-1);
+      const correct = P.ask.map(su=>`${fTXT(su)} = ${E.sol[all.indexOf(su)]} × ${s} = <b class="kcy">${E.sol[all.indexOf(su)]*s}</b>`).join('<br>');
+      S._doneHTML=`<div class="hint"><b>${underList.length?'PEDIDO INCOMPLETO':'DESPACHADO CON SOBRANTE'}.</b><br>${detail.join('<br>')}<br><br>
+      ${underList.length?'El cliente recibió menos de lo acordado: pago parcial y la reputación se resiente.':'Reaccionó lo justo; el resto quedó en el patio, pagado y sin uso.'}<br>
+      Resultado en caja: <b class="kam">${fmt$(margen)}</b>.</div>
+      <div class="ficha"><span class="plate">Cómo se calculaba</span>Factor de escala = ${S._gQty} ÷ ${E.sol[gIdx]} = <b>${s}</b>. Entonces:<br>${correct}<br>La próxima escala parte 1:1 para reafirmar la base.</div>`;
+      S.stage='done'; render();
+    }
+  }
+}
+
+function finishBranch(){ if(S.br==='T')S.doneT=true; else S.doneA=true;
+  if(S.doneT&&S.doneA){ cerrarTurno(); } else {
+    S._doneHTML=''; go('menu');
+  }
+}
+
+/* ================= CIERRE ================= */
+function notaChilena(p){ if(isNaN(p))return 1; const n = p>=0.6 ? 4+3*(p-0.6)/0.4 : 1+3*p/0.6; return Math.max(1,Math.min(7,Math.round(n*10)/10)); }
+const TAGNAMES={tanteo:'el conteo de átomos en el tanteo',algebra:'el método algebraico',escala:'las proporciones del pedido (regla de tres)',proust:'la diferencia coeficiente / subíndice',porque:'explicar el porqué de cada receta'};
+function cerrarTurno(){ sClick(); if(!S.played){ go('menu'); return; } go('cierre'); }
+function vCierre(){
+  const p = S.max>0 ? S.pts/S.max : 0;
+  const nota = notaChilena(p).toFixed(1);
+  const worst = Object.entries(S.tags).sort((a,b)=>b[1]-a[1])[0];
+  const best  = Object.entries(S.okTags).sort((a,b)=>b[1]-a[1])[0];
+  const solido = best ? TAGNAMES[best[0]] : 'todavía nada — el turno cerró muy temprano';
+  const retomar = worst ? TAGNAMES[worst[0]] : 'nada pendiente: turno limpio';
+  return `
+  <div class="panel"><span class="plate">Balance del turno</span>
+    <div class="cierre-nota">${nota}</div>
+    <div class="sub" style="margin-top:0">NOTA DEL TURNO · ESCALA 1.0 – 7.0 · SE APRUEBA CON 4.0</div>
+    <table class="cnt" style="margin-top:16px">
+      <tr><th>INDICADOR</th><th>RESULTADO</th></tr>
+      <tr><td>Pedidos exactos</td><td>${S.pedOK} de ${S.pedTot}</td></tr>
+      <tr><td>Caja final</td><td class="${S.money>=200?'ok':'bad'}">${fmt$(S.money)} (partiste con $200)</td></tr>
+      <tr><td>Reputación</td><td>${stars()}</td></tr>
+      <tr><td>Líneas completadas</td><td>${(S.doneT?1:0)+(S.doneA?1:0)} de 2</td></tr>
+    </table>
+    <div class="okmsg" style="margin-top:16px"><b>Quedó sólido:</b> ${solido}.</div>
+    <div class="hint"><b>Conviene retomar:</b> ${retomar}.</div>
+    <div class="row">
+      ${(!S.doneT||!S.doneA)?`<button class="btn" onclick="sClick();go('menu')">VOLVER A LA SALA DE CONTROL</button>`:''}
+      <button class="btn sec" onclick="sClick();resetAll()">NUEVO TURNO DESDE CERO</button>
+    </div>
+  </div>`;
+}
+function resetAll(){ S={scr:'menu',br:null,ti:0,ex:0,stage:'balance',chain:false,coefs:[],hint:0,revealed:false,
+  whyPicked:-1,pedTry:0,cnt:false,money:200,rep:3,hot:0,cold:0,pts:0,max:0,
+  pedOK:0,pedTot:0,tags:{},okTags:{},doneT:false,doneA:false,proustTaps:0,played:false}; render(); }
+
+render();
+</script>
+<!-- rw-volver -->
+<link rel="stylesheet" href="../../assets/css/volver.css">
+<a class="rw-volver" href="../../proyectos/la-planta/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Volver al portafolio</a>
+<!-- /rw-volver -->
+</body>
+</html>

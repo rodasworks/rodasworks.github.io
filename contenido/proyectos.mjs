@@ -3,11 +3,22 @@
 // El orden de las categorías y de los proyectos dentro de cada una sigue el orden de estas listas.
 // "fondo" y "tinta" son colores provisorios de cada proyecto (solo para los recuadros mientras no hay imágenes).
 
+// Fuentes para los bloques "En qué se apoya" (Apoyo escolar)
+const FUENTE = {
+  clark: ["Clark y otros, 2016", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544"],
+  roediger: ["Roediger y Karpicke, 2006", "https://pubmed.ncbi.nlm.nih.gov/16507066/"],
+  dunlosky: ["Dunlosky y otros, 2013", "https://doi.org/10.1177/1529100612453266"],
+  hattie: ["Hattie y Timperley, 2007", "https://doi.org/10.3102/003465430298487"],
+  renkl: ["Renkl, Atkinson y Maier, 2000", "https://escholarship.org/uc/item/81b9j9hs"],
+  cast: ["CAST, pautas DUA", "https://udlguidelines.cast.org/"],
+  decreto83: ["Decreto 83/2015", "https://www.curriculumnacional.cl/sites/default/files/adjuntos/recursos/2025-03/Decreto-83-EXENTO_05-FEB-2015.pdf"],
+};
+
 export const categorias = [
   { slug: "audiovisual", nombre: "Audiovisual", descripcion: "Comerciales y animación." },
   { slug: "branding", nombre: "Branding", descripcion: "Identidades y manuales de marca." },
   { slug: "editorial", nombre: "Editorial", descripcion: "Diseño y diagramación de libros." },
-  { slug: "apoyo-escolar", nombre: "Apoyo escolar", descripcion: "Juegos creados con IA para repasar lo visto en clases de una forma más liviana." },
+  { slug: "apoyo-escolar", nombre: "Apoyo escolar", descripcion: "Juegos para repasar materia del colegio. Los diseño yo y los construyo con IA." },
 ];
 
 export const proyectos = [
@@ -480,7 +491,7 @@ export const proyectos = [
     nombre: "Despacho 1914",
     resumen: "Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.",
     anio: "2026",
-    cliente: "Proyecto personal, para mi hijo que cursa 1° medio",
+    cliente: "Apoyo escolar para estudiante de 1° medio",
     rol: "Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo",
     comoSeHizo: "Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.",
     fondo: "#3A2A1C",
@@ -488,27 +499,26 @@ export const proyectos = [
     portada: { src: "portada.webp", alt: "Portada de Despacho 1914: un despacho en pixel art con un consejero en la puerta y los objetos del escritorio.", ancho: 1600, alto: 900 },
     enlaces: [
       { texto: "Jugar Despacho 1914", href: "juegos/despacho-1914/" },
-      { texto: "Probar el quiz Cadena de 1914", href: "juegos/cadena-1914/" },
     ],
     secciones: [
       {
         titulo: "El problema",
         parrafos: [
           "La guía de Historia tenía todo: imperialismo, Paz Armada, Sarajevo, trincheras, Versalles. El problema era cómo se estudiaba: fechas, nombres y listas para repetir en la prueba.",
-          "Yo quería otra cosa: que entendiera por qué cada país hizo lo que hizo y cómo una decisión empujó a la siguiente. Eso no se memoriza. Se entiende o no se entiende.",
+          "Quería que se entendiera por qué cada país hizo lo que hizo. Creo firmemente que la historia no se aprende de memoria: se entiende como una cadena de causas y efectos que repercuten en más de un lugar al mismo tiempo. Ese efecto dominó es lo que quería que se viera.",
         ],
       },
       {
         titulo: "Qué hice",
         parrafos: [
-          "Dos piezas que se juegan en el navegador. Primero, «Cadena de 1914», un quiz de 30 preguntas de causa y efecto: si se equivoca, le explica dónde se le cayó el razonamiento, pero no le da la respuesta, y si acierta, tiene que explicar el porqué antes de seguir.",
-          "Esa regla me mostró que acertar no siempre es entender, y de ahí salió el juego. En «Despacho 1914» es el encargado de relaciones exteriores de ocho países, de Austria-Hungría a la Francia de Versalles. Le llega un telegrama, revisa su libreta, sus tratados y un mapa de 1914, y decide. Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!». Si acierta, el jefe del país le pregunta por qué.",
+          "Un juego que corre en el navegador, también en el celular. En cada uno de los ocho expedientes eres el encargado de relaciones exteriores de un país, desde la Austria-Hungría de Sarajevo hasta la Francia de Versalles. Te llega un telegrama, revisas la libreta, los tratados y un mapa de 1914, y decides.",
+          "Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!» y te dice qué documento revisar. Si aciertas, el jefe del país te pregunta por qué. Al final, las ocho decisiones caen como fichas de dominó.",
         ],
       },
       {
         titulo: "Decisiones de diseño",
         lista: [
-          "La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque lo evalúan con la guía del colegio.",
+          "La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque la prueba se basa en la guía del colegio.",
           "«Coherente» en vez de «correcto»: entender una decisión no es aplaudirla.",
           "Tres opciones por pregunta, y cada dato del escritorio se usa en la decisión o en el argumento. Si no se usa, se saca.",
           "Cada despacho toma los colores de la bandera de su país, para saber dónde estás con solo mirar.",
@@ -520,6 +530,18 @@ export const proyectos = [
           "La primera versión funcionaba, pero parecía un formulario. La rehice en primera persona tomando como referencia el escritorio de Papers, Please: cada documento con su propio diseño, un consejero de 48 × 48 píxeles con dos caras y un mapa de Europa con las fronteras reales de 1914.",
         ],
       },
+      {
+        titulo: "En qué se apoya",
+        parrafos: [
+          { t: "Un juego no enseña solo por ser juego: los estudios muestran que el efecto depende de cómo esté diseñado. Estas son las decisiones que tomé con eso en mente.", f: [FUENTE.clark] },
+        ],
+        lista: [
+          { t: "Primero se responde y después se revisa. Sacar la respuesta de la memoria fija más que volver a leer la guía.", f: [FUENTE.roediger, FUENTE.dunlosky] },
+          { t: "Acertar no basta: hay que explicar el porqué. Explicarlo con palabras propias ayuda a conectar lo nuevo con lo que ya se sabe.", f: [FUENTE.dunlosky] },
+          { t: "El error no se castiga ni se regala la respuesta. El consejero explica la consecuencia y señala dónde mirar, porque la retroalimentación sirve más cuando dice qué revisar que cuando solo marca «malo».", f: [FUENTE.hattie] },
+          { t: "La misma materia por varios caminos: texto, mapa, documentos y decisiones. Es lo que propone el DUA (Diseño Universal para el Aprendizaje), el marco que el Mineduc adoptó para diversificar la enseñanza.", f: [FUENTE.cast, FUENTE.decreto83] },
+        ],
+      },
     ],
     imagenes: [
       { src: "telegrama.webp", ancho: 1920, alto: 1050, formato: "ancha", pie: "Llega el telegrama de Sarajevo y el consejero entra por la puerta." },
@@ -529,8 +551,69 @@ export const proyectos = [
       { src: "documentos.webp", ancho: 2000, alto: 1166, formato: "ancha", pie: "Cada documento tiene su propio diseño: telegrama, libreta, tratados y mapa." },
       { src: "domino.webp", ancho: 1280, alto: 1088, formato: "media", pie: "Al final, las ocho fichas del dominó caen en orden." },
       { src: "celular.webp", ancho: 1290, alto: 904, formato: "media", pie: "También se juega en el celular." },
-      { src: "quiz-inicio.webp", ancho: 1100, alto: 854, formato: "media", pie: "«Cadena de 1914»: 30 preguntas de causa y efecto." },
-      { src: "quiz-error.webp", ancho: 1100, alto: 1151, formato: "media", pie: "Si se equivoca, sabe dónde falló su razonamiento, pero no ve la respuesta." },
+    ],
+    numeros: [],
+  },
+  {
+    slug: "la-planta",
+    categoria: "apoyo-escolar",
+    nombre: "La Planta",
+    resumen: "Un juego de química donde balanceas ecuaciones para cumplir los pedidos de una planta.",
+    anio: "2026",
+    cliente: "Apoyo escolar para estudiante de 1° medio",
+    rol: "Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo",
+    comoSeHizo: "Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.",
+    fondo: "#14181D",
+    tinta: "#2FD8EE",
+    portada: { src: "portada.webp", alt: "La Planta: panel de control con la ecuación 2Fe + 3O₂ → Fe₂O₃, botones para ajustar coeficientes, una balanza inclinada y la tabla de conteo de átomos.", ancho: 1520, alto: 950 },
+    enlaces: [{ texto: "Jugar La Planta", href: "juegos/la-planta/" }],
+    secciones: [
+      {
+        titulo: "El problema",
+        parrafos: [
+          "Balancear ecuaciones se suele aprender igual: una lista de ejercicios, probar números hasta que calce y pasar al siguiente. Se puede sacar el ejercicio sin entender qué significa ese 2 delante de la fórmula.",
+          "Quería que se notara para qué sirve: que una ecuación es una receta y que sus números son proporciones.",
+        ],
+      },
+      {
+        titulo: "Qué hice",
+        parrafos: [
+          "Un juego en el navegador donde quedas a cargo de una planta química. Cada pedido tiene dos fases: primero balanceas la receta ajustando los coeficientes, y después calculas cuánto de cada reactante pedir a bodega. Si pides de más, botas plata; si pides de menos, el pedido sale incompleto y baja tu reputación.",
+          "Tiene dos líneas, una por cada método que se ve en el colegio (tanteo y algebraico), con un tutorial guiado y cinco pedidos cada una. Los clientes son de acá: una cocinería que necesita sal, un agricultor de Melipilla, una panadería, una cocina a gas. Al cerrar el turno, el juego pone una nota de 1,0 a 7,0 y dice qué quedó sólido y qué conviene retomar.",
+        ],
+      },
+      {
+        titulo: "Decisiones de diseño",
+        lista: [
+          "Dos colores con significado: los coeficientes en cian se pueden mover y los subíndices en magenta no se tocan. Si intentas cambiar uno, la pantalla tiembla y aparece la Ley de Proust.",
+          "Con la receta lista, los átomos se sueltan y se rearman en pantalla. El total nunca cambia: es la conservación de la masa, vista en movimiento.",
+          "La dificultad se ajusta sola: con buena racha llegan pedidos más grandes y, después de dos errores seguidos, el siguiente vuelve a escala 1:1.",
+          "Cada ecuación trae una «ficha de realidad»: la sal de mesa, el clavo oxidado, el gas de balón, el pan que se esponja, tu propia respiración.",
+        ],
+      },
+      {
+        titulo: "Cómo llegó a verse así",
+        parrafos: [
+          "Una sala de control industrial: fondo de acero, letras monoespaciadas, luces LED (Light-Emitting Diode) que se encienden al completar cada fase y la ecuación en una pantalla que brilla como un panel. Quería que se sintiera como una pega de verdad, no como una guía de ejercicios con dibujos.",
+        ],
+      },
+      {
+        titulo: "En qué se apoya",
+        lista: [
+          { t: "Primero un ejemplo resuelto paso a paso y después los pedidos. Partir con ejemplos resueltos y quitar la ayuda de a poco funciona mejor que lanzar los ejercicios de una.", f: [FUENTE.renkl] },
+          { t: "La ayuda llega por niveles: primero una pregunta, después una pista concreta y, solo al final, la solución razonada, que igual hay que ingresar a mano.", f: [FUENTE.hattie, FUENTE.cast] },
+          { t: "Cada receta lista pide su porqué. Explicar el mecanismo ayuda a entender, no solo a sacar el ejercicio.", f: [FUENTE.dunlosky] },
+          { t: "Una misma idea de varias formas: la ecuación, la balanza, la tabla de conteo, la animación de átomos y el pedido con plata. Es uno de los principios del DUA (Diseño Universal para el Aprendizaje).", f: [FUENTE.cast] },
+        ],
+      },
+    ],
+    imagenes: [
+      { src: "tut.webp", ancho: 1200, alto: 913, formato: "media", pie: "Tutorial guiado: el 2 que iguala el oxígeno descuadra el magnesio. Eso es el tanteo." },
+      { src: "balance.webp", ancho: 1200, alto: 1175, formato: "media", pie: "La balanza se inclina mientras la receta no calza, y la pista dice qué elemento falta y dónde." },
+      { src: "reorden.webp", ancho: 1200, alto: 1419, formato: "media", pie: "Con la receta lista, los átomos se sueltan y se rearman. El conteo no cambia nunca." },
+      { src: "why.webp", ancho: 1200, alto: 1151, formato: "media", pie: "Cada acierto pide su porqué." },
+      { src: "pedido.webp", ancho: 1200, alto: 1222, formato: "media", pie: "El pedido: si la cuenta no da, bodega detiene el despacho y explica dónde estuvo el error." },
+      { src: "cierre.webp", ancho: 1200, alto: 981, formato: "media", pie: "El balance del turno: caja, pedidos, reputación y nota de 1,0 a 7,0." },
     ],
     numeros: [],
   },

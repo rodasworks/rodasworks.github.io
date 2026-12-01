@@ -40,12 +40,12 @@
     <p class="caso-categoria"><a href="../../#apoyo-escolar">Apoyo escolar</a></p>
     <h1 style="view-transition-name:t-despacho-1914">Despacho 1914</h1>
     <p class="caso-resumen">Un juego en pixel art para entender por qué empezó la Primera Guerra Mundial, y no solo cuándo.</p>
-    <p class="caso-enlaces"><a class="boton" href="../../juegos/despacho-1914/">Jugar Despacho 1914</a><a class="boton boton-secundario" href="../../juegos/cadena-1914/">Probar el quiz Cadena de 1914</a></p>
+    <p class="caso-enlaces"><a class="boton" href="../../juegos/despacho-1914/">Jugar Despacho 1914</a></p>
   </header>
   <figure class="caso-portada"><img src="../../assets/proyectos/despacho-1914/portada.webp" alt="Portada de Despacho 1914: un despacho en pixel art con un consejero en la puerta y los objetos del escritorio." width="1600" height="900" fetchpriority="high" decoding="async"></figure>
 
   <dl class="ficha">
-    <div><dt>Cliente</dt><dd>Proyecto personal, para mi hijo que cursa 1° medio</dd></div>
+    <div><dt>Cliente</dt><dd>Apoyo escolar para estudiante de 1° medio</dd></div>
     <div><dt>Año</dt><dd>2026</dd></div>
     <div><dt>Mi rol</dt><dd>Concepto, diseño de la experiencia, dirección de arte, lógica pedagógica y testeo</dd></div>
     <div><dt>Cómo se hizo</dt><dd>Vibe coding con Claude. Yo definí, probé y corregí cada pantalla; Claude escribió el código.</dd></div>
@@ -57,15 +57,15 @@
       <h2 id="s0-titulo">El problema</h2>
       <div class="bloque-texto">
         <p>La guía de Historia tenía todo: imperialismo, Paz Armada, Sarajevo, trincheras, Versalles. El problema era cómo se estudiaba: fechas, nombres y listas para repetir en la prueba.</p>
-        <p>Yo quería otra cosa: que entendiera por qué cada país hizo lo que hizo y cómo una decisión empujó a la siguiente. Eso no se memoriza. Se entiende o no se entiende.</p>
+        <p>Quería que se entendiera por qué cada país hizo lo que hizo. Creo firmemente que la historia no se aprende de memoria: se entiende como una cadena de causas y efectos que repercuten en más de un lugar al mismo tiempo. Ese efecto dominó es lo que quería que se viera.</p>
         
       </div>
     </section>
     <section class="bloque" aria-labelledby="s1-titulo">
       <h2 id="s1-titulo">Qué hice</h2>
       <div class="bloque-texto">
-        <p>Dos piezas que se juegan en el navegador. Primero, «Cadena de 1914», un quiz de 30 preguntas de causa y efecto: si se equivoca, le explica dónde se le cayó el razonamiento, pero no le da la respuesta, y si acierta, tiene que explicar el porqué antes de seguir.</p>
-        <p>Esa regla me mostró que acertar no siempre es entender, y de ahí salió el juego. En «Despacho 1914» es el encargado de relaciones exteriores de ocho países, de Austria-Hungría a la Francia de Versalles. Le llega un telegrama, revisa su libreta, sus tratados y un mapa de 1914, y decide. Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!». Si acierta, el jefe del país le pregunta por qué.</p>
+        <p>Un juego que corre en el navegador, también en el celular. En cada uno de los ocho expedientes eres el encargado de relaciones exteriores de un país, desde la Austria-Hungría de Sarajevo hasta la Francia de Versalles. Te llega un telegrama, revisas la libreta, los tratados y un mapa de 1914, y decides.</p>
+        <p>Si la decisión no calza con la historia, entra el consejero gritando «¡Pero señor!» y te dice qué documento revisar. Si aciertas, el jefe del país te pregunta por qué. Al final, las ocho decisiones caen como fichas de dominó.</p>
         
       </div>
     </section>
@@ -74,7 +74,7 @@
       <div class="bloque-texto">
         
         <ul>
-          <li>La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque lo evalúan con la guía del colegio.</li>
+          <li>La historia no se cambia: el consejero insiste hasta llegar a lo que el país hizo de verdad, porque la prueba se basa en la guía del colegio.</li>
           <li>«Coherente» en vez de «correcto»: entender una decisión no es aplaudirla.</li>
           <li>Tres opciones por pregunta, y cada dato del escritorio se usa en la decisión o en el argumento. Si no se usa, se saca.</li>
           <li>Cada despacho toma los colores de la bandera de su país, para saber dónde estás con solo mirar.</li>
@@ -86,6 +86,18 @@
       <div class="bloque-texto">
         <p>La primera versión funcionaba, pero parecía un formulario. La rehice en primera persona tomando como referencia el escritorio de Papers, Please: cada documento con su propio diseño, un consejero de 48 × 48 píxeles con dos caras y un mapa de Europa con las fronteras reales de 1914.</p>
         
+      </div>
+    </section>
+    <section class="bloque" aria-labelledby="s4-titulo">
+      <h2 id="s4-titulo">En qué se apoya</h2>
+      <div class="bloque-texto">
+        <p>Un juego no enseña solo por ser juego: los estudios muestran que el efecto depende de cómo esté diseñado. Estas son las decisiones que tomé con eso en mente. <span class="fuentes">(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544" target="_blank" rel="noopener">Clark y otros, 2016</a>)</span></p>
+        <ul>
+          <li>Primero se responde y después se revisa. Sacar la respuesta de la memoria fija más que volver a leer la guía. <span class="fuentes">(<a href="https://pubmed.ncbi.nlm.nih.gov/16507066/" target="_blank" rel="noopener">Roediger y Karpicke, 2006</a>; <a href="https://doi.org/10.1177/1529100612453266" target="_blank" rel="noopener">Dunlosky y otros, 2013</a>)</span></li>
+          <li>Acertar no basta: hay que explicar el porqué. Explicarlo con palabras propias ayuda a conectar lo nuevo con lo que ya se sabe. <span class="fuentes">(<a href="https://doi.org/10.1177/1529100612453266" target="_blank" rel="noopener">Dunlosky y otros, 2013</a>)</span></li>
+          <li>El error no se castiga ni se regala la respuesta. El consejero explica la consecuencia y señala dónde mirar, porque la retroalimentación sirve más cuando dice qué revisar que cuando solo marca «malo». <span class="fuentes">(<a href="https://doi.org/10.3102/003465430298487" target="_blank" rel="noopener">Hattie y Timperley, 2007</a>)</span></li>
+          <li>La misma materia por varios caminos: texto, mapa, documentos y decisiones. Es lo que propone el DUA (Diseño Universal para el Aprendizaje), el marco que el Mineduc adoptó para diversificar la enseñanza. <span class="fuentes">(<a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">CAST, pautas DUA</a>; <a href="https://www.curriculumnacional.cl/sites/default/files/adjuntos/recursos/2025-03/Decreto-83-EXENTO_05-FEB-2015.pdf" target="_blank" rel="noopener">Decreto 83/2015</a>)</span></li>
+        </ul>
       </div>
     </section>
     
@@ -120,20 +132,12 @@
         <span class="foto-marco" style="aspect-ratio:1.1765"><img src="../../assets/proyectos/despacho-1914/celular.webp" alt="" width="1290" height="904" loading="lazy" decoding="async"></span>
         <figcaption>También se juega en el celular.</figcaption>
       </figure>
-      <figure class="foto media">
-        <span class="foto-marco" style="aspect-ratio:0.9557"><img src="../../assets/proyectos/despacho-1914/quiz-inicio.webp" alt="" width="1100" height="854" loading="lazy" decoding="async"></span>
-        <figcaption>«Cadena de 1914»: 30 preguntas de causa y efecto.</figcaption>
-      </figure>
-      <figure class="foto media">
-        <span class="foto-marco" style="aspect-ratio:0.9557"><img src="../../assets/proyectos/despacho-1914/quiz-error.webp" alt="" width="1100" height="1151" loading="lazy" decoding="async"></span>
-        <figcaption>Si se equivoca, sabe dónde falló su razonamiento, pero no ve la respuesta.</figcaption>
-      </figure>
   </section>
 
   <nav class="siguiente" aria-label="Siguiente proyecto">
-    <a href="../juego-de-las-puertas/">
+    <a href="../la-planta/">
       <span class="siguiente-label">Siguiente proyecto</span>
-      <span class="siguiente-nombre">El juego de las puertas</span>
+      <span class="siguiente-nombre">La Planta</span>
     </a>
   </nav>
 </main>

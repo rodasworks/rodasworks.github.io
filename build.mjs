@@ -17,6 +17,12 @@ const txt = (s) => {
 };
 const plano = (s) => (/^pendiente/i.test(String(s)) ? "" : String(s));
 
+// Texto con fuentes opcionales: "texto" o { t: "texto", f: [[nombre, url], ...] }
+const rico = (x) =>
+  typeof x === "string"
+    ? esc(x)
+    : `${esc(x.t)}${x.f?.length ? ` <span class="fuentes">(${x.f.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("; ")})</span>` : ""}`;
+
 const nombreCategoria = (slug) => categorias.find((c) => c.slug === slug)?.nombre ?? slug;
 
 const SITIO = "https://rodasworks.github.io/";
@@ -94,7 +100,7 @@ const banda = (c, i) => {
   const tarjetas = c.lista
     .map(
       (p) => `<li>
-          <a class="tarjeta ${p.imagenes[0]?.formato ?? "ancha"}${p.categoria === "editorial" ? " libro" : ""}" href="proyectos/${p.slug}/" style="${universo(p)}">
+          <a class="tarjeta ${p.portada || !["ancha", "cuadrada", "vertical"].includes(p.imagenes[0]?.formato) ? "ancha" : p.imagenes[0].formato}${p.categoria === "editorial" ? " libro" : ""}" href="proyectos/${p.slug}/" style="${universo(p)}">
             <span class="tarjeta-anio">${plano(p.anio) ? esc(p.anio) : "&nbsp;"}</span>
             <span class="tarjeta-img" aria-hidden="true">${
               p.categoria === "editorial"
@@ -153,6 +159,7 @@ ${cabeceraSitio("./")}
     <div class="sobre-texto">
       <p>Diseñador gráfico de la Universidad Andrés Bello (2018). Desde 2022 llevo los medios digitales de TOP Underwear: campañas, redes sociales, mailing, pauta en Meta y Google, y producción de imagen y video con IA.</p>
       <p>Me interesa que cada punto de contacto de una marca se sienta parte de lo mismo: el logo, el post, el correo y el anuncio. Por eso trabajo entre el diseño, la comunicación y la estrategia.</p>
+      <p>Uso la IA como una herramienta más del proceso, igual que Photoshop o After Effects. Me sirve para producir y probar más rápido, pero no es apretar un botón y listo: la idea, el criterio y la revisión de cada pieza siguen siendo trabajo mío.</p>
       <p>Antes, en Terrafirma, también fui Encargado de Medios Digitales: mantenía las gráficas del sitio web y comunicaba los estrenos en redes sociales.</p>
       <p><a class="boton boton-descarga" href="./assets/cv/CV-Patricio-Rodas.pdf" download><span class="boton-texto">Descargar CV (PDF)</span><svg class="boton-icono" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></a></p>
     </div>
@@ -232,8 +239,8 @@ const pagina = (p, i) => {
           (sec, k) => `<section class="bloque" aria-labelledby="s${k}-titulo">
       <h2 id="s${k}-titulo">${esc(sec.titulo)}</h2>
       <div class="bloque-texto">
-        ${(sec.parrafos ?? []).map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
-        ${sec.lista ? `<ul>\n          ${sec.lista.map((t) => `<li>${esc(t)}</li>`).join("\n          ")}\n        </ul>` : ""}
+        ${(sec.parrafos ?? []).map((t) => `<p>${rico(t)}</p>`).join("\n        ")}
+        ${sec.lista ? `<ul>\n          ${sec.lista.map((t) => `<li>${rico(t)}</li>`).join("\n          ")}\n        </ul>` : ""}
       </div>
     </section>`
         )

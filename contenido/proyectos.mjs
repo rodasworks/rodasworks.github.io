@@ -247,22 +247,25 @@ export const proyectos = [
     categoria: "branding",
     nombre: "Cavalos",
     resumen: "Identidad y diseño de aplicación para una marca de financiamiento automotriz.",
-    anio: "2023",
+    anio: "2023–2024",
     cliente: "Cavalos AutoCapital",
-    rol: "Identidad de marca y diseño de las pantallas de la aplicación",
+    rol: "Identidad de marca, presentación del proyecto y maquetas del sitio web y la aplicación",
     fondo: "#FF8000",
     tinta: "#1A1A1A",
     portada: { src: "portada.webp", alt: "Logo de Cavalos AutoCapital en negro sobre naranja: un águila dentro de un escudo sobre el nombre.", ancho: 1800, alto: 1013 },
     secciones: [
       {
         titulo: "El encargo",
-        parrafos: ["pendiente: qué es Cavalos, quién lo encargó, qué pidió y en qué quedó el proyecto."],
+        parrafos: [
+          "Cavalos AutoCapital es un proyecto chileno de tecnología financiera para el mercado de autos usados. En 2023 estaba partiendo y necesitaba dos cosas: una marca con la que presentarse y piezas que explicaran cómo iba a funcionar.",
+          "pendiente: quién lo encargó y en qué quedó el proyecto.",
+        ],
       },
       {
         titulo: "El proceso",
         parrafos: [
           "Partí por el símbolo: un águila dentro de un escudo, con el nombre en letras anchas e inclinadas. La presenté en tres colores: naranja, turquesa y rojo.",
-          "En paralelo probé un camino sin símbolo, solo con el nombre y unas franjas de carrera. Quedó el águila en naranja, y sobre esa versión armé el resto: las variantes del logo, la papelería, el sitio web y la aplicación.",
+          "En paralelo probé un camino sin símbolo, solo con el nombre y unas franjas de carrera. Quedó el águila en naranja, y sobre esa versión armé el resto: las variantes del logo, la papelería, la presentación del proyecto y las maquetas del sitio web y de la aplicación.",
         ],
       },
       {
@@ -271,7 +274,8 @@ export const proyectos = [
           "El logotipo en versión vertical, horizontal y reducida, en color y en blanco y negro.",
           "Maquetas de papelería: credencial, tarjeta de presentación y carta.",
           "Maqueta del sitio web, para tablet y celular.",
-          "Más de 20 pantallas de la aplicación, entre ellas el registro, la vitrina de vehículos y el perfil.",
+          "Más de 20 pantallas de muestra de la aplicación, para explicar cómo funcionaría: entre ellas el registro, la vitrina de vehículos y el perfil.",
+          "La presentación del proyecto, de 22 láminas. No la muestro aquí porque es confidencial.",
         ],
       },
     ],
